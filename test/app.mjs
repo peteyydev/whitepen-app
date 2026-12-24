@@ -72,6 +72,12 @@ await step('what you draw is in the file a moment later', async () => {
   assert.equal((await now()).n, 2); assert.deepEqual(sheets(K)[0].els.map((e) => e.type), ['pen', 'rect']);
 });
 await step('undo and redo from the menu', async () => { await menu('Edit', 'Undo'); await wait(200); assert.equal((await now()).n, 1); await menu('Edit', 'Redo'); await wait(200); assert.equal((await now()).n, 2); });
+await step('words on a sheet are only words: no card, no shadow, no bigger than they are', async () => {
+  await page.keyboard.press('t'); await page.mouse.click(620, 330); await wait(150); await page.keyboard.type('Bins go out on Monday'); await page.keyboard.press('Escape'); await wait(300); await snap('words');
+  const T = await page.evaluate(() => [...document.querySelectorAll('.page .t')].filter((n) => n.textContent.trim()).map((n) => { const c = getComputedStyle(n), r = document.createRange(); r.selectNodeContents(n); return { is: n.className, text: n.textContent, card: [c.backgroundColor, c.boxShadow, c.aspectRatio, c.position], spare: n.getBoundingClientRect().height - r.getBoundingClientRect().height }; }));
+  assert.ok(T.length); for (const t of T) { assert.deepEqual(t.card, ['rgba(0, 0, 0, 0)', 'none', 'auto', 'absolute'], t.is); assert.ok(t.spare < 12, `${t.text}: ${t.spare}`); }
+  await menu('Edit', 'Undo'); await wait(200);
+});
 await step('words typed and left are kept when you quit', async () => {
   await page.keyboard.press('t'); await page.mouse.click(760, 360); await wait(150); assert.ok((await now()).typing); await page.keyboard.type('Move the sink under the window'); await quit();
   assert.ok(sheets(K)[0].els.some((e) => e.text === 'Move the sink under the window'), 'the words');
