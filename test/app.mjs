@@ -18,7 +18,7 @@ let app, page, proc, errs = [], failed = 0, more = {};
 async function open() {
   app = await _electron.launch({ executablePath: exe || String(electron), args: [...(exe ? [] : ['.']), `--user-data-dir=${path.join(data, 'u')}`, /* Its windows lie on top of each other, and Windows stops drawing the ones underneath. */ ...(MAC ? [] : ['--disable-features=CalculateNativeWinOcclusion'])], env: { ...process.env, WHITEPEN_HIDDEN: '1', ...more } });
   proc = app.process(); proc.stderr.on('data', (d) => { if (/Error[:\s]|TypeError|^\s+at /m.test(d)) errs.push(String(d).slice(0, 500)); });
-  page = await app.firstWindow(); page.on('pageerror', (e) => errs.push(e.stack)); page.on('console', (m) => m.type() === 'error' && errs.push(m.text())); page.setDefaultTimeout(SLOW ? 60000 : 4000); await page.waitForFunction(() => window.__app, null, { timeout: 15000 });
+  page = await app.firstWindow(); page.on('pageerror', (e) => errs.push(e.stack)); page.on('console', (m) => m.type() === 'error' && errs.push(m.text())); page.setDefaultTimeout(SLOW ? 60000 : 4000); await page.waitForFunction(() => window.__app, null, { timeout: SLOW ? 60000 : 15000 });
 }
 /* The way out is the real one, so what it saves as it goes is tested too. */
 async function quit(shut = false) { const gone = new Promise((r) => app.process().once('exit', r)); await app.evaluate(({ app, BrowserWindow }, shut) => { setTimeout(() => (shut ? BrowserWindow.getAllWindows()[0].close() : app.quit()), 0); }, shut); await Promise.race([gone, new Promise((_, no) => setTimeout(() => no(new Error('It would not quit')), 9000))]); }
@@ -58,7 +58,7 @@ await step('your name, your paper, a box and a folder', async () => {
   await page.keyboard.press('ControlOrMeta+z'); assert.equal(await page.evaluate(() => __app.hello.boxes.length), 0); await boxed(true, one); await next(); await at('folder'); await wait(1600); await page.locator('.hi-covers label').nth(2).click(); await wait(500); await snap('hello5'); assert.equal(await page.locator('.hi-whose').textContent(), ME); assert.deepEqual(dirs(), []); await next();
 });
 await step('a thank you, and then the pen is yours', async () => {
-  await at('thanks'); assert.equal(await page.locator('.hi-star').count(), 1); await wait(7800); await snap('hello6'); await next(); await wait(1200); await snap('hello7'); assert.equal(await page.locator('.hi').count(), 0);
+  await at('thanks'); assert.equal(await page.locator('.hi-star').count(), 1); await wait(7800); await snap('hello6'); await next(); await wait(1200); await snap('hello7'); await page.waitForFunction(() => !document.querySelector('.hi'));
   assert.deepEqual(await page.evaluate(() => [__app.book.name, __app.set.at, __app.set.sheets.length, __app.editor.tool, __app.root.inert, __app.book.color]), [ME, 1, 2, 'pen', false, 'green']); assert.deepEqual(dirs(), [ME + '.whitepen']);
   const f = JSON.parse(readFileSync(path.join(place, ME + '.whitepen/folder.json'), 'utf8')), one = sheets(ME).find((x) => x.els.length); assert.deepEqual([f.name, f.color, f.cover], [ME, 'green', 'fur']); assert.deepEqual(one.els.map((e) => [e.type, e.text]), [['rect', undefined], ['text', 'Sam']]); assert.ok(one.els[0].w > 500 && one.els[0].x > 800);
   assert.ok(await page.locator('.hello-say p').first().isVisible()); await drag(500, 300, 700, 420); await wait(500); assert.equal(await page.locator('.hello-say').count(), 0); assert.equal((await now()).n, 1);
