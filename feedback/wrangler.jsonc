@@ -3,9 +3,14 @@
   "main": "index.js",
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
-  "send_email": [{ "name": "EMAIL" }],
+  // Its own address, because the app remembers it for good.
+  "routes": [{ "pattern": "feedback.whitepen.app", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["feedback@whitepen.app"] }],
   // Five a minute from one place is plenty.
   "ratelimits": [{ "name": "SLOWLY", "namespace_id": "4101", "simple": { "limit": 5, "period": 60 } }],
-  // The address it is sent from, on your own domain. Where it goes is a secret called TO.
-  "vars": { "FROM": "" }
+  // The address it is sent from, and the one website that may send here. Where it goes is a secret called TO.
+  "vars": { "FROM": "feedback@whitepen.app", "SITE": "https://whitepen.app" },
+  "secrets": { "required": ["TO"] }
 }
