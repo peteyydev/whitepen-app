@@ -1,0 +1,82 @@
+/* ================= Home: folders on a clean page, and a list of them down the side ================= */
+.v-blue { --app: #f0f0ed; --panel: #fdfdfc; --text: #16181d; --soft: #373b44; --quiet: #5f636d; --rowed: #e9e9e5; --on-row: #e2e2de; --hair: rgb(22 24 29 / .09); --act: var(--c-blue); --act-over: color-mix(in oklch, var(--c-blue) 88%, black); --side: 236px; --inset: 64px; --ease: cubic-bezier(.22, 1, .36, 1); }
+.v-blue[data-dark] { --app: #141416; --panel: #1c1c1f; --text: #ececee; --soft: #cfd1d6; --quiet: #a0a3ab; --rowed: rgb(255 255 255 / .06); --on-row: rgb(255 255 255 / .1); --hair: rgb(255 255 255 / .08); --act: color-mix(in oklch, var(--c-blue) 82%, white); --act-over: color-mix(in oklch, var(--c-blue) 74%, white); }
+.v-blue[data-slim] { --side: 208px; --inset: 40px; }
+.v-blue:not([data-open]) { background: var(--app); }
+.v-blue :is(.side, .shelf) { color: var(--text); font: 500 14px/1.3 var(--ui); --ring: var(--text); --ink-b: var(--text); transition: opacity 180ms ease; }
+.v-blue[data-open] :is(.side, .shelf) { opacity: 0; pointer-events: none; } .v-blue[data-open] .side { visibility: hidden; transition: opacity 180ms ease, visibility 0s 180ms; }
+
+/* ---- Down the side ---- */
+.side { position: absolute; left: 0; top: 0; bottom: 0; width: var(--side); padding: 58px 10px 14px; display: flex; flex-direction: column; }
+.side .row { width: 100%; height: 34px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 9px; color: var(--soft); text-align: start; }
+.side .row > svg { flex: none; width: 22px; padding: 0 2px; color: var(--quiet); } .side .row > span:not(.fo) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 20px; }
+.side .row > i { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 500; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.side .row[aria-current] { background: var(--on-row); color: var(--text); } .side .row[aria-current] > svg { color: var(--text); }
+.side .row:focus-visible { outline-offset: -2px; } .side li[data-near] .row { background: var(--rowed); color: var(--text); }
+.side h2 { font-size: 12px; font-weight: 500; color: var(--quiet); padding: 20px 12px 7px; } .side[data-none] h2 { visibility: hidden; }
+.side ul { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; margin-bottom: 8px; }
+.side kbd { margin-left: auto; font: 500 12px/1 var(--ui); color: var(--quiet); opacity: 1; }
+.side .look { cursor: text; margin-bottom: 2px; } .side .look input { flex: 1; min-width: 0; height: 100%; border: 0; padding: 0; background: none; color: var(--text); font: inherit; outline: 0; } .side .look input::placeholder { color: var(--soft); opacity: 1; } .side .look input:focus::placeholder { color: var(--quiet); }
+.side .look:focus-within { background: var(--panel); box-shadow: 0 0 0 1px var(--hair), 0 1px 2px rgb(22 24 29 / .06); } .side .look:focus-within kbd { visibility: hidden; } .v-blue[data-dark] .side .look:focus-within { background: rgb(255 255 255 / .1); }
+
+/* ---- The page ---- */
+.shelf { position: absolute; inset: 0 0 0 var(--side); display: flex; flex-direction: column; background: var(--panel); border-radius: 22px 0 0 22px; box-shadow: 0 0 0 1px var(--hair), 0 2px 10px rgb(22 24 29 / .04); overflow: clip; }
+.top { flex: none; height: 84px; padding: 26px var(--inset) 0; display: flex; align-items: center; gap: 8px; position: relative; z-index: 6; } .top::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: var(--hair); opacity: 0; transition: opacity 140ms ease; } .shelf[data-under] .top::after { opacity: 1; }
+.top h1 { font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -.02em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .top .gap { flex: 1; border: 0; }
+.shelf .by { height: 36px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 9px; color: var(--quiet); } .shelf .new { height: 36px; flex: none; display: inline-flex; align-items: center; gap: 9px; padding: 0 15px 0 13px; border-radius: 9px; background: var(--act); color: #fff; font-weight: 600; --ring: var(--text); } .shelf .new[form] { padding-inline: 16px; }
+.shelf :is(.by, .new) { transition: transform 150ms ease-out, background-color 120ms ease; } .shelf :is(.by, .new):active { transform: scale(.97); } .shelf .by[aria-expanded] { background: var(--rowed); }
+.scroll { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgb(0 0 0 / .18) transparent; } .v-blue[data-dark] .scroll { scrollbar-color: rgb(255 255 255 / .2) transparent; } .scroll:focus-visible { outline: 0; }
+
+/* ---- A folder: two pictures with room between them ---- */
+.fo { --f: 148px; position: relative; display: block; flex: none; width: var(--f); height: calc(var(--f) * .75); pointer-events: none; }
+.fo > .bk, .fo > .lid, .fo.mini > .fr { position: absolute; left: calc(var(--f) * -.1); top: calc(var(--f) * -.1); width: calc(var(--f) * 1.2); height: calc(var(--f) * .96); } .fr { display: block; } .bk, .fr { background-size: 100% 100%; }
+.lid { display: block; perspective: calc(var(--f) * 2.875); perspective-origin: 50% 39.3%; } .lid .fr { width: 100%; height: 100%; transform-origin: 50% 88.5%; transition: transform 220ms var(--ease); }
+.pp { position: absolute; left: 5.3%; top: 12.3%; width: 89.5%; height: 20%; border-radius: 2px 2px 0 0; background: linear-gradient(#fff, #f0f0f2); box-shadow: 0 0 0 .5px rgb(16 20 40 / .16); transition: opacity 120ms ease; }
+.fo.mini { --f: 21px; width: 22px; } .v-blue[data-dark] .fo:is(.m-ink, .m-navy, .m-studs, .m-carbon, .m-chalk, .m-starry, .m-croc) :is(.bk, .fr) { filter: drop-shadow(0 0 .6px rgb(255 255 255 / .5)); }
+
+.folders { display: grid; grid-template-columns: repeat(auto-fill, 148px); justify-content: space-between; gap: 74px 40px; padding: 64px var(--inset) 72px; }
+.folders > li { position: relative; display: grid; justify-items: center; height: 172px; align-content: start; user-select: none; } .folders:not(:has(> li:nth-child(5))) { justify-content: start; }
+.folders .open { position: absolute; inset: -14px -18px -14px; border-radius: 14px; } .folders .open:focus-visible { outline: 0; }
+/* The front of an open folder is over the sheets, so pressing it opens the folder and not what is behind it. */
+.folders .hit { position: absolute; left: 0; right: 0; top: 30px; height: 81px; display: none; } [data-fan] > .hit { display: block; }
+.folders .name { margin-top: 20px; max-width: 176px; padding: 1px 7px; border-radius: 6px; font-weight: 600; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; } .folders .open:focus-visible ~ .name { box-shadow: 0 0 0 2px var(--text); }
+.folders .n { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; margin-top: 1px; color: var(--quiet); font-variant-numeric: tabular-nums; pointer-events: none; } .folders .pin { color: var(--quiet); }
+.folders .rename { margin-top: 18px; width: 172px; height: 26px; padding: 0 7px; border: 0; border-radius: 7px; background: var(--panel); color: var(--text); font: 600 14px/26px var(--ui); text-align: center; outline: 0; box-shadow: 0 0 0 2px var(--act); position: relative; z-index: 3; }
+.folders .more { position: absolute; right: 5px; top: 77px; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: rgb(255 255 255 / .92); color: #16181d; box-shadow: 0 0 0 .5px rgb(0 0 0 / .14), 0 1px 3px rgb(0 0 0 / .18); opacity: 0; z-index: 4; --ring: var(--text); } .folders .more::before { content: ""; position: absolute; inset: -6px; } .folders .more:is(:focus-visible, [aria-expanded]) { opacity: 1; } .folders .more svg { width: 18px; height: 18px; }
+@media (hover: none) { .folders .more { opacity: 1; } }
+
+/* Point at one and it tips open. What rises out of it is what is really in it. The folder itself stays put. */
+.fan { position: absolute; inset: 0; display: block; visibility: hidden; transition: visibility 0s 220ms; } .sh { position: absolute; left: calc(50% - 68px); top: 25px; width: 136px; transition: transform 220ms var(--ease); }
+.sh .proof { transition: transform 160ms var(--ease); box-shadow: 0 0 0 .5px rgb(0 0 0 / .2), 0 1px 2px rgb(16 20 40 / .16), 0 5px 12px rgb(16 20 40 / .24); } .sh:focus-visible { outline: 0; } .sh:focus-visible .proof { outline: 2px solid var(--text); outline-offset: 2px; }
+li[data-fan] { z-index: 5; } li[data-fan] .fan { visibility: visible; transition-delay: 0s; } li[data-fan] .sh { pointer-events: auto; } li[data-fan] .pp { opacity: 0; } li[data-fan] .fr { transform: rotateX(-30deg); }
+li[data-fan] .m { transform: translate(1px, -41px) rotate(.6deg); } li[data-fan] .l { transform: translate(-37px, -50px) rotate(-12deg); } li[data-fan] .r { transform: translate(37px, -47px) rotate(12deg); } li[data-fan] .sh[data-up] .proof { transform: translateY(-13px); }
+/* A sheet on its way home comes down just above the folder, and then goes in. */
+li[data-coming] .m { transform: translate(0, -68px); } li[data-coming] :is(.l, .r) { transform: none; }
+li[data-still] :is(.sh, .fr, .pp, .fan), .v-blue[data-keyed] :is(.sh, .sh .proof, .fr, .pp, .fan) { transition: none; }
+.folders > li:is([data-lifted], [data-landing]) { z-index: 9; } .folders .fo { transition: scale 160ms var(--ease); } .folders [data-lifted] .fo { scale: 1.04; } .folders [data-lifted] .more { opacity: 0; } .shelf .open { -webkit-user-drag: none; }
+
+/* ---- Recent sheets, and what Find turned up ---- */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, 236px); justify-content: space-between; gap: 34px 28px; padding: 24px var(--inset) 64px; } .tiles:not(:has(> li:nth-child(4))) { justify-content: start; }
+.tiles button { display: block; width: 236px; text-align: start; border-radius: 4px; } .tiles .th { display: block; } .tiles button:focus-visible { outline-offset: 6px; } .tiles .proof { box-shadow: 0 0 0 .5px rgb(0 0 0 / .16), 0 1px 2px rgb(16 20 40 / .12), 0 6px 16px -4px rgb(16 20 40 / .22); }
+.tiles b { display: block; margin-top: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tiles .in { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-size: 13px; color: var(--quiet); } .tiles .in > span:not(.fo) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tiles time { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; } .tiles .mini { --f: 17px; width: 18px; }
+.found { padding: 12px calc(var(--inset) - 14px) 48px; max-width: 980px; } .found button { width: 100%; display: grid; grid-template-columns: 108px 1fr auto; gap: 18px; align-items: center; padding: 10px 14px; border-radius: 11px; text-align: start; } .found button:focus-visible { outline-offset: -2px; } .found .tx { min-width: 0; } .found .tx > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .found b { font-weight: 600; } .found .tx span { margin-top: 2px; font-size: 13.5px; color: var(--quiet); } .found i { font-style: normal; font-size: 13px; color: var(--quiet); font-variant-numeric: tabular-nums; } .found mark { background: color-mix(in oklab, var(--c-blue) 16%, var(--panel)); color: inherit; border-radius: 3px; } .v-blue[data-dark] .found mark { background: color-mix(in oklab, var(--c-blue) 62%, var(--panel)); color: #fff; }
+.rest { padding: 14px; font-size: 14px; font-weight: 500; color: var(--quiet); }
+.none { min-height: 100%; display: grid; justify-items: center; align-content: center; text-align: center; padding: 40px 24px 96px; } .none .fo { --f: 172px; margin-bottom: 30px; } .none h2 { max-width: min(420px, 100%); font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } .none p { max-width: 272px; margin-top: 7px; font: 500 14px/21px var(--ui); color: var(--quiet); text-wrap: balance; }
+.none .act { display: flex; align-items: center; gap: 12px; margin-top: 22px; } .shelf .none .plain { height: 36px; padding: 0 16px; border-radius: 9px; font-size: 14px; } .none .act kbd { font: 500 13px/1 var(--ui); color: var(--quiet); }
+/* The sheet that is not there. */
+.art { position: relative; width: 240px; height: 158px; margin-bottom: 32px; border-radius: 4px; background: var(--fill); box-shadow: 0 1px 2px rgb(18 24 38 / .16), 0 18px 30px -16px rgb(18 24 38 / .3); pointer-events: none; user-select: none; } .v-blue[data-dark] .art { background: var(--night); box-shadow: 0 0 0 1px color-mix(in oklab, var(--paper) 55%, #8894c0); }
+.art > svg { display: block; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; } .art .x { stroke-opacity: .3; stroke-width: .8; } .art .f { stroke-opacity: .45; stroke-width: .8; } .art .g { stroke-opacity: .8; } .art .b { fill: var(--fill); stroke: none; } .v-blue[data-dark] .art .b { fill: var(--night); } .art .d { fill: #fff; stroke: none; } .art text { fill: #fff; stroke: none; font-family: var(--hand); }
+.lying { position: absolute; left: 166px; top: 25px; transform: rotate(58deg); transform-origin: 0 0; } .lying svg { position: absolute; left: 0; top: 0; width: 17.6px; height: 136px; } .lying svg:first-child { filter: drop-shadow(5px 3px 3px rgb(4 8 30 / .4)); }
+
+/* ---- Choosing a folder ---- */
+.pick-one { padding: 14px var(--inset) 64px; display: grid; gap: 30px; --ink-b: var(--act); } .pick-one fieldset { border: 0; padding: 0; margin: 0; min-width: 0; } .pick-one :is(legend, .called > span) { padding: 0; font-size: 13px; font-weight: 600; color: var(--quiet); }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); gap: 24px 8px; padding-top: 20px; } .kinds label { position: relative; display: grid; justify-items: center; cursor: pointer; border-radius: 10px; } .kinds input { position: absolute; inset: -8px 0; width: 100%; height: calc(100% + 16px); margin: 0; opacity: 0; cursor: pointer; font-size: 16px; } .kinds .fo { --f: 84px; transition: transform 150ms ease-out; } .kinds label:active .fo { transform: scale(.97); }
+.kinds label > span:last-child { margin-top: 11px; padding: 2px 8px; border-radius: 6px; font-size: 13px; line-height: 18px; color: var(--soft); white-space: nowrap; } .kinds :checked ~ span:last-child { background: var(--act); color: #fff; } .kinds :focus-visible ~ span:last-child { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--text); }
+.about { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px 44px; } .called { display: grid; gap: 9px; } .called input { width: 264px; height: 40px; padding: 0 13px; border: 0; border-radius: 10px; background: var(--panel); color: var(--text); font: 500 15px/1 var(--ui); outline: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--quiet) 62%, transparent); } .called input::placeholder { color: var(--quiet); opacity: 1; } .called input:focus { box-shadow: inset 0 0 0 2px var(--act); } .v-blue[data-dark] .called input { background: rgb(255 255 255 / .05); }
+
+@media (hover: hover) and (pointer: fine) {
+  .side button.row:not([aria-current]):hover { background: var(--rowed); } .shelf .by:hover { background: var(--rowed); } .shelf .new:hover { background: var(--act-over); }
+  .folders > li:hover .more { opacity: 1; } .folders .more:hover { background: #fff; } .found button:hover { background: var(--rowed); } .kinds label:hover > span:last-child { background: var(--rowed); } .kinds label:hover :checked ~ span:last-child { background: var(--act); }
+}
+@media (pointer: coarse) { .side .look input, .called input, .folders .rename { font-size: 16px; } }
+.v-blue[data-sorting] .folders .more { opacity: 0 !important; }

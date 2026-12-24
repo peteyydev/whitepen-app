@@ -1,0 +1,107 @@
+{
+  "name": "whitepen",
+  "productName": "Whitepen",
+  "version": "1.0.0",
+  "description": "Draw and write in white on blueprint paper.",
+  "private": true,
+  "author": "Petey",
+  "license": "MIT",
+  "homepage": "https://github.com/peteyydev/whitepen-app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/peteyydev/whitepen-app.git"
+  },
+  "bugs": "https://github.com/peteyydev/whitepen-app/issues",
+  "type": "module",
+  "main": "electron/main.mjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && electron .",
+    "check": "tsc -p . && tsc -p src",
+    "unit": "node --test test/disk.test.mjs test/words.test.mjs feedback/test.mjs",
+    "test": "npm run check && node build.mjs && npm run unit && node test/app.mjs",
+    "pack": "node build.mjs && electron-builder --dir -c.mac.identity=- -c.mac.hardenedRuntime=false",
+    "dist": "npm run check && node build.mjs && node dist.mjs"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "pdfjs-dist": "^6.5.438",
+    "playwright-core": "^1.66.1",
+    "roughjs": "^4.6.4",
+    "typescript": "^7.1.2"
+  },
+  "build": {
+    "appId": "app.whitepen.mac",
+    "productName": "Whitepen",
+    "directories": {
+      "output": "out/app"
+    },
+    "files": [
+      "electron/**",
+      "out/page/**",
+      "icon/*.png",
+      "icon/Whitepen.ico",
+      "package.json",
+      "LICENSE",
+      "licenses/**",
+      "THIRD_PARTY_NOTICES.md"
+    ],
+    "electronLanguages": [
+      "en"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "icon/Whitepen.icns",
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "NSDocumentsFolderUsageDescription": "Whitepen keeps your folders and sheets in a Whitepen folder in Documents.",
+        "NSDesktopFolderUsageDescription": "Whitepen saves here when you choose it.",
+        "NSDownloadsFolderUsageDescription": "Whitepen saves copies here when you choose it.",
+        "NSRemovableVolumesUsageDescription": "Whitepen keeps your folders here when you choose it."
+      },
+      "artifactName": "Whitepen-Mac.${ext}",
+      "minimumSystemVersion": "13.0",
+      "x64ArchFiles": "Contents/Resources/reader/whitepen-read",
+      "extraResources": [
+        {
+          "from": "out/reader",
+          "to": "reader"
+        }
+      ],
+      "fileAssociations": [
+        {
+          "ext": "whitepen",
+          "name": "Whitepen Folder",
+          "role": "Editor",
+          "isPackage": true,
+          "icon": "icon/Whitepen.icns"
+        }
+      ]
+    },
+    "dmg": {
+      "title": "Whitepen"
+    },
+    "npmRebuild": false,
+    "copyright": "Copyright © 2026 Petey",
+    "win": {
+      "appId": "app.whitepen.windows",
+      "icon": "icon/Whitepen.ico",
+      "artifactName": "Whitepen-Windows.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "shortcutName": "Whitepen"
+    }
+  }
+}

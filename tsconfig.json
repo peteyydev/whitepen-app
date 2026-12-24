@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "allowJs": true, "checkJs": true, "noEmit": true, "strict": false,
+    "target": "esnext", "module": "esnext", "moduleResolution": "bundler",
+    "lib": ["esnext", "dom", "dom.iterable"], "types": ["node"], "skipLibCheck": true
+  },
+  "include": ["electron/**/*.mjs", "electron/**/*.cjs", "*.mjs", "test/**/*.mjs", "test/globals.d.ts", "types.d.ts"]
+}

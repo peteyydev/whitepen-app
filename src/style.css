@@ -1,0 +1,330 @@
+@font-face { font-family: "Instrument Sans"; src: url(./assets/is-ext.woff2) format("woff2"); font-weight: 400 600; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Instrument Sans"; src: url(./assets/is.woff2) format("woff2"); font-weight: 400 600; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Whitepen Boxes"; src: url(./assets/boxes.woff2) format("woff2"); unicode-range: U+2610-2611; }
+@font-face { font-family: "Architects Daughter"; src: url(./assets/ad-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F; }
+@font-face { font-family: "Architects Daughter"; src: url(./assets/ad.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  --c-blue: #2448c8; --c-black: #161616; --c-green: #17573d; --c-pink: #b8326b; --c-purple: #6a3bb0; --c-red: #b02f2f; --c-rust: #a04a14; --c-teal: #11656f;
+  --hand: "Architects Daughter", "Whitepen Boxes", "Klee", "Hiragino Maru Gothic ProN", "Segoe Print", cursive;
+  --ui: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --ink-w: 2.3; --note: 27;
+  --out: cubic-bezier(0.19, 1, 0.22, 1);
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overscroll-behavior: none; }
+body { background: #c9ccd3; overflow: hidden; font: 14px/1.45 var(--ui); color: #15161a; -webkit-font-smoothing: antialiased; font-synthesis: none; }
+/* The first time, it starts in the dark. */
+[data-fresh] body { background: #05070d; }
+button, input, select { font: inherit; color: inherit; touch-action: manipulation; }
+button { background: none; border: 0; padding: 0; cursor: pointer; user-select: none; }
+button:disabled { cursor: default; }
+ul { list-style: none; padding: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--ring, #15161a); outline-offset: 2px; }
+svg { display: block; }
+
+.c-blue { --paper: var(--c-blue); } .c-black { --paper: var(--c-black); } .c-green { --paper: var(--c-green); } .c-pink { --paper: var(--c-pink); } .c-purple { --paper: var(--c-purple); } .c-red { --paper: var(--c-red); } .c-rust { --paper: var(--c-rust); } .c-teal { --paper: var(--c-teal); }
+/* What the sheet is made of and what the pen leaves on it. Every colour takes white ink. */
+.c-blue, .c-black, .c-green, .c-pink, .c-purple, .c-red, .c-rust, .c-teal { --fill: var(--paper); --line: #fff; --night: color-mix(in oklab, var(--paper) 30%, #04060e); --hi: initial; --mid: initial; --lo: initial; --face: initial; --etch: initial; --cast: initial; }
+/* White is the print turned round: the sheet is white and the pen leaves blue. The bar and the tools stay blue. */
+.c-white { --paper: var(--c-blue); --fill: #fff; --line: var(--c-blue); --night: #1a2030; --hi: #fff; --mid: #eff3fb; --lo: #b3bfda; --face: #d6deef; --etch: rgb(36 72 200 / .45); --cast: rgb(6 8 30 / .2); }
+.v-blue[data-dark].c-white, .v-blue[data-dark] .c-white { --line: #b4c4ff; }
+.paper { background: var(--paper); --dk: color-mix(in oklch, var(--paper) 78%, black); --lt: color-mix(in oklch, var(--paper) 86%, white); color: #fff; }
+.c-black.paper, .c-black .paper { --dk: #000; --lt: #303030; }
+
+/* ---------- App window ---------- */
+#stage { position: fixed; inset: 0; }
+.app { position: absolute; isolation: isolate; overflow: hidden; }
+.win { inset: 0; }
+/* The window is moved by its top edge, wherever there is nothing to press. */
+.side::before { content: ""; position: absolute; inset: 0 0 auto; height: 52px; }
+.side::before, .top, .strap { -webkit-app-region: drag; }
+:is(button, input, select, textarea, a, label, dialog, .menu, .papers, .press, .toast, .warn, .holdbar, .dock, .tools) { -webkit-app-region: no-drag; }
+/* What is out of sight takes no part, or it would move the window from under your pen. */
+.v-blue[data-open] :is(.side::before, .top), .v-blue:not([data-open]) .strap { -webkit-app-region: none; }
+/* No lights to make room for when it fills the screen. */
+.v-blue[data-open] .strap.strap.strap.strap { padding-left: var(--lights, 84px); } [data-full] { --lights: 12px; }
+/* On Windows the buttons are on the right, and how wide they are is up to Windows. */
+[data-pc] { --lights: 12px; --wins: calc(100vw - env(titlebar-area-width, 100vw)); } [data-pc][data-full] { --wins: 0px; } [data-pc] .v-blue[data-open] .strap.strap.strap.strap { padding-right: calc(10px + var(--wins)); } [data-pc] .side.side { padding-top: 20px; }
+html, body { user-select: none; -webkit-user-select: none; cursor: default; }
+:is(input, textarea, [contenteditable]) { user-select: text; -webkit-user-select: text; }
+
+/* ---------- The page: solid colour, one white pen ---------- */
+.page { position: relative; width: calc(var(--u) * var(--pw, 720)); height: calc(var(--u) * var(--ph, 960)); overflow: hidden; contain: layout style; }
+.page[data-live] { overflow: visible; touch-action: none; user-select: none; }
+.page .ink { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--line, #fff); stroke-width: var(--ink-w); stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.t { position: absolute; font-family: var(--hand); font-size: calc(var(--u) * var(--note)); line-height: 1.42; color: var(--line, #fff); white-space: pre-wrap; overflow-wrap: anywhere; min-width: calc(var(--u) * 14); }
+.t.mid { text-align: center; } .t.al-left { text-align: left; } .t.al-center { text-align: center; } .t.al-right { text-align: right; }
+/* Shading is always finer than the outline it sits in. */
+.page .ink .hatch { stroke-width: min(var(--ink-w)*.6, 2.6); opacity: .72; }
+.page .ink .hatch.lay { animation: lay 260ms cubic-bezier(.3,.7,.2,1) both; } @keyframes lay { from { clip-path: inset(-4px 100% -4px -4px); } to { clip-path: inset(-4px); } }
+@media (prefers-reduced-motion: reduce) { .page .ink .hatch.lay { animation: none; } }
+.t.head { font-size: calc(var(--u) * var(--note) * 1.5); line-height: 1.25; } .v-blue .t.head { font-size: calc(var(--u) * var(--note) * 1.41); } .t.small { font-size: calc(var(--u) * var(--note) * .71); } .t.huge { font-size: calc(var(--u) * var(--note) * 2); line-height: 1.18; }
+.t[contenteditable] { outline: 0; user-select: text; cursor: text; caret-color: var(--line, #fff); }
+.t::selection, .t *::selection { background: color-mix(in srgb, var(--line, #fff) 30%, transparent); }
+[data-tool="text"] .page[data-live] { cursor: text; }
+[data-tool="pen"] .page[data-live], [data-tool="line"] .page[data-live], [data-tool="arrow"] .page[data-live], [data-tool="rect"] .page[data-live], [data-tool="diamond"] .page[data-live], [data-tool="ellipse"] .page[data-live] { cursor: crosshair; }
+[data-tool="eraser"] .page[data-live] { cursor: cell; }
+
+
+
+
+
+
+/* ---------- Tools ---------- */
+.tools { display: flex; gap: 2px; }
+.tools button { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; transition: transform 150ms ease-out; }
+.tools button:active { transform: scale(.96); }
+.tip { position: absolute; z-index: 20; bottom: calc(100% + 10px); left: 50%; translate: -50% 0; padding: 5px 8px; border-radius: 6px; background: #15161a; color: #fff; font: 12px/1.2 var(--ui); white-space: nowrap; opacity: 0; pointer-events: none; }
+.tip b { font-weight: 400; opacity: .62; margin-left: 4px; }
+[data-tip-side="left"] .tip { bottom: auto; left: auto; right: calc(100% + 14px); top: 50%; translate: 0 -50%; }
+[data-tip-side="bottom"] .tip { bottom: auto; top: calc(100% + 10px); }
+.tools button:focus-visible .tip { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .tools button:hover .tip { opacity: 1; transition: opacity 120ms ease-out 500ms; }
+}
+
+/* ---------- Names, menus, questions and notices ---------- */
+.menu { position: absolute; z-index: 300; min-width: 148px; padding: 4px; border-radius: 10px; background: #fff; color: #15161a; box-shadow: 0 0 0 1px rgb(0 0 0 / .08), 0 8px 28px rgb(0 0 0 / .2); display: grid; }
+.menu button { text-align: start; padding: 8px 10px; border-radius: 6px; }
+.menu:focus, .menu button:focus { outline: 0; } .menu button:focus { background: #eceef2; }
+.ask { margin: auto; width: min(400px, 90vw); border: 0; border-radius: 14px; padding: 22px; box-shadow: 0 24px 64px rgb(0 0 0 / .3); color: #15161a; }
+.ask::backdrop { background: rgb(12 13 18 / .42); }
+.ask h2 { font-size: 17px; line-height: 1.3; letter-spacing: -.01em; overflow-wrap: anywhere; text-wrap: balance; }
+.ask p { margin-top: 8px; color: #4d505b; }
+.ask div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.ask button, .go, .quiet { padding: 10px 16px; border-radius: 9px; font-weight: 500; transition: transform 150ms ease-out; }
+.ask button:active, .go:active, .new.go:active { transform: scale(.97); }
+.ask button:first-child { background: #eceef2; } .danger { background: #b3261e; color: #fff; }
+.go { background: #15161a; color: #fff; }
+
+/* ================= Blueprint: folders, and one big sheet on the desk ================= */
+.scene { position: absolute; inset: 0; pointer-events: none; z-index: 40; perspective: 2880px; }
+.dock { position: absolute; z-index: 50; left: 50%; bottom: 14px; translate: -50% 0; pointer-events: none; transform: translateY(calc((1 - var(--near, 0)) * 150px)); }
+.v-blue { --din: var(--ui); overflow: clip; transition: background-color 360ms ease; }
+.v-blue { background: var(--ground); }
+
+.bench { position: absolute; inset: 0; z-index: 38; touch-action: none; --ring: #fff; }
+.bench > * { position: absolute; left: 0; top: 0; }
+.mat { transform-origin: 0 0; box-shadow: 0 0 0 .5px rgb(10 16 50 / .25), 0 1px 2px rgb(16 22 60 / .22), 0 16px 34px -14px rgb(16 22 60 / .42); transition: background-color 420ms ease, box-shadow 420ms ease; }
+.bench canvas { width: 100%; height: 100%; pointer-events: none; transition: opacity 120ms ease; }
+.world { --u: 1px; transform-origin: 0 0; }
+.v-blue .page { background: none; }
+.bench[data-away] :is(.mat, .world, .under, .tug) { visibility: hidden; } .bench[data-away] canvas { opacity: 0; }
+.v-blue .tip { border-radius: 6px; }
+/* What you have hold of. White belongs to the pen, so the app marks what is picked some other way. It turns yellow and the rest steps back. */
+.v-blue { --pick: #ffd447; }
+.v-blue .page .ink > .on { stroke: var(--pick); } .v-blue .page .t.on { color: var(--pick); }
+.v-blue .page .ink > .on > path:not(.hatch) { stroke-width: min(var(--ink-w) * 1.4, var(--ink-w) + 1.6); }
+/* A sheet is far bigger than a page, so the same line needs more weight on it. */
+.v-blue { --ink-w: calc(var(--ink-t, 2.3) * 1.652); }
+.v-blue .page[data-live] :is(.ink > g, .t):not(.on, .lit) { opacity: var(--rest, 1); } .v-blue .page[data-live] .soft:not(.on) { transition: opacity 140ms ease; }
+.hold { z-index: 6; width: 100%; height: 100%; overflow: hidden; pointer-events: none; fill: none; stroke: var(--pick); stroke-width: 1; }
+.hold .grip { pointer-events: auto; stroke-width: 2; } .hold .hit { fill: transparent; stroke: none; } .hold .frame { opacity: .75; } .hold .deep { opacity: .6; stroke-dasharray: 2 5; } .hold :is(.knob, .end) { fill: var(--pick); stroke: var(--sheet); stroke-width: 1.5; }
+.hold { color: var(--sheet); } .hold :is(.g-nw, .g-se) { cursor: var(--c-nwse, nwse-resize); } .hold :is(.g-ne, .g-sw) { cursor: var(--c-nesw, nesw-resize); } .hold .g-e { cursor: var(--c-ew, ew-resize); } .hold .grip:has(.end) { cursor: var(--c-end, crosshair); }
+@media (hover: hover) and (pointer: fine) { .hold .grip[data-h]:hover :is(.knob, .end) { stroke: var(--pick); stroke-width: 3; } }
+.hold .ext { opacity: .6; } .hold .tick { stroke-width: 2; } .hold .guide { stroke-dasharray: 9 3 2 3; } .hold .stick { stroke-width: 2; stroke-dasharray: 9 5; } .hold .bend { opacity: .7; } .hold .net { fill: color-mix(in srgb, var(--pick) 10%, transparent); stroke-width: 1; }
+.hold text { fill: var(--pick); stroke: var(--sheet); stroke-width: 3; paint-order: stroke; stroke-linejoin: round; font: 700 13px/1 var(--din); text-anchor: middle; font-variant-numeric: tabular-nums; white-space: pre; }
+.hold .dims[data-fresh] { animation: arrive 140ms ease both; }
+/* The cursor is set on the paper, and everything drawn on it goes along with that. Buttons and the desk keep the ones you know. Mid-stroke it stays with you off the edge. */
+.v-blue[data-tool] .page[data-live], .v-blue .page .t[contenteditable] { cursor: inherit; } .v-blue[data-stroke], .v-blue[data-stroke] * { cursor: var(--c-now) !important; }
+/* What the rubber is over goes faint before you press. */
+.v-blue .page[data-live] :is(.ink > g, .ink .hatch, .t).going { opacity: .28; transition: opacity 90ms ease; }
+.v-blue[data-pan] .hold .grip { pointer-events: none; } .bench[data-away] .hold { visibility: hidden; }
+.v-blue[data-pan], .v-blue[data-pan] * { cursor: grab !important; } .v-blue[data-pan="on"], .v-blue[data-pan="on"] * { cursor: grabbing !important; }
+/* Title block, printed on the sheet. It has no outer box of its own: the sheet's frame is its right and bottom edge. */
+.stamp { --din: "DIN Alternate", "Barlow", "Bahnschrift", var(--ui); position: absolute; z-index: 2; color: var(--line, #fff); font-family: var(--din); display: grid; pointer-events: none; --rule: 2.4px solid var(--line, #fff); }
+.stamp small { display: block; font: 700 13px/1.2 var(--din); letter-spacing: .02em; opacity: .84; }
+.stamp :is(button, input, output, .nm) { display: block; max-width: 100%; text-align: start; color: var(--line, #fff); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stamp :is(button, input, .nm) { width: 100%; font: 36px/1.35 var(--hand); } .stamp :is(button, input) { pointer-events: auto; } .stamp input { background: color-mix(in srgb, var(--line, #fff) 16%, transparent); border: 0; padding: 0; outline: 0; }
+.stamp .f output { font: 24px/1.35 var(--hand); font-variant-numeric: tabular-nums; }
+.stamp .no output { font: 700 92px/.86 var(--din); font-variant-numeric: tabular-nums; } .stamp .no b { font: 24px/1.2 var(--hand); }
+.v-blue[data-marks="frame"] .stamp { grid-template: 1fr 72px / 150px 1.3fr .82fr 1.3fr; border: solid var(--line, #fff); border-width: 2.4px 0 0 2.4px; }
+.v-blue[data-marks="frame"] .stamp > div { padding: 11px 14px; min-width: 0; } .v-blue[data-marks="frame"] .stamp .no { grid-row: 1 / -1; border-right: var(--rule); display: grid; align-content: space-between; } .v-blue[data-marks="frame"] .stamp .proj { grid-column: 2 / -1; border-bottom: 1.6px solid var(--line, #fff); padding-top: 16px; }
+.v-blue[data-marks="frame"] .stamp .f + .f { border-left: 1.6px solid var(--line, #fff); }
+.v-blue[data-marks="strip"] .stamp { grid-template: 1fr repeat(3, 78px) 210px / 1fr; border-left: var(--rule); }
+.v-blue[data-marks="strip"] .stamp > div { padding: 11px 16px; min-width: 0; min-height: 0; border-top: 1.6px solid var(--line, #fff); } .v-blue[data-marks="strip"] .stamp .proj { order: -1; border-top: 0; position: relative; }
+.v-blue[data-marks="strip"] .stamp .proj :is(button, input, .nm) { position: absolute; left: 50%; bottom: 18px; translate: -50% 0; writing-mode: vertical-rl; rotate: 180deg; width: auto; height: auto; max-height: calc(100% - 64px); font-size: 84px; line-height: 1.5; }
+.v-blue[data-marks="strip"] .stamp .proj[data-long] :is(button, input, .nm) { font-size: 46px; }
+.v-blue[data-marks="strip"] .stamp .proj input { height: calc(100% - 64px); }
+.v-blue[data-marks="strip"] .stamp .no { order: 9; display: grid; align-content: space-between; } .v-blue[data-marks="strip"] .stamp .no output { font-size: 132px; }
+.v-blue[data-marks="open"] .stamp { display: flex; justify-content: flex-end; align-items: baseline; gap: 34px; } .v-blue[data-marks="open"] .stamp small { display: none; } .v-blue[data-marks="open"] .stamp .proj { order: -1; min-width: 0; max-width: 430px; } .v-blue[data-marks="open"] .stamp > div:not(.proj) { flex: none; } .v-blue[data-marks="open"] .stamp :is(button, input, .nm) { font-size: 34px; }
+.v-blue[data-marks="open"] .stamp .no { display: flex; gap: 6px; } .v-blue[data-marks="open"] .stamp .no output { font: 24px/1.35 var(--hand); } .v-blue[data-marks="open"] .stamp .no b { line-height: 1.35; }
+/* Shapes tell you their size as you draw them. */
+.gauge { z-index: 7; pointer-events: none; padding: 4px 7px 3px; background: #fff; color: #15161a; font: 700 13px/1.2 var(--din); font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 3px 12px rgb(0 0 20 / .3); }
+.tug { z-index: 5; touch-action: none; } .tug::after { content: ""; position: absolute; background: #15161a; opacity: 0; transition: opacity 150ms ease; }
+.tug.r { width: 22px; cursor: var(--d-ew, ew-resize); } .tug.b { height: 22px; cursor: var(--d-ns, ns-resize); } .tug.c { width: 26px; height: 26px; cursor: var(--d-nwse, nwse-resize); }
+.tug.r::after { left: 8px; top: calc(50% - 26px); width: 4px; height: 52px; } .tug.b::after { top: 8px; left: calc(50% - 26px); width: 52px; height: 4px; }
+.tug[data-on]::after { opacity: .5; } @media (hover: hover) and (pointer: fine) { .tug:hover::after { opacity: .5; } }
+
+.v-blue .dock { bottom: 12px; transform: translateY(66px); transition: transform 340ms var(--out); } .v-blue:is([data-reach], [data-flash], [data-stay]) .dock, .v-blue .dock:focus-within { transform: none; }
+/* ---- Toolbar: a drawing template cut from the sheet's own paper. The shapes are holes, and the desk shows through them. The pen is the only white thing on it. ---- */
+.kit { --ring: #15161a; display: flex; align-items: stretch; gap: 0; height: 68px; color: #15161a; pointer-events: auto; transition: opacity 180ms ease; position: relative; } [data-writing]:not([data-stay]) .kit { opacity: 0; }
+.kit .lot { display: flex; align-items: stretch; gap: 0; } .kit button { width: 48px; height: 100%; border-radius: 0; display: grid; grid-template-rows: 1fr auto; place-items: center; } .kit button:active { transform: none; } .kit button:not(.tall) svg { transition: transform 120ms ease-out; } .kit button:not(.tall, :disabled):active svg { transform: scale(.9); }
+.kit i { font: 700 10.5px/1 var(--din); font-style: normal; } 
+.kit button:disabled { cursor: default; } .kit button:disabled > :not(.tip) { opacity: .32; }
+/* A tool you are keeping has its letter underlined, the way you would mark it by hand. */
+.kit [data-keep] i { box-shadow: 0 4px 0 -1.5px currentColor; }
+.template { --ring: #fff; padding: 0 10px; background: var(--paper); color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / .34), 0 1px 2px rgb(10 14 40 / .3), 0 12px 24px -10px rgb(6 10 40 / .7); } .v-blue[data-dark] .template { background: color-mix(in oklch, var(--paper) 78%, black); }
+.template button { padding: 11px 0 9px; } .template .lot + .lot { margin-left: 12px; padding-left: 12px; box-shadow: inset 1px 0 0 rgb(255 255 255 / .3); }
+.template .cut { fill: #f6f7fb; } .template .wall { fill: none; stroke: rgb(4 10 60 / .6); stroke-width: 2.2; } .v-blue[data-dark] .template .cut { fill: #c9cfdf; }
+.template i { color: rgb(255 255 255 / .88); }
+.template [aria-pressed="true"]:not(.tall) { background: #fff; } .template.template [aria-pressed="true"]:not(.tall) .cut { fill: var(--paper); } .template [aria-pressed="true"]:not(.tall) .wall { stroke: none; } .template [aria-pressed="true"]:not(.tall) i { color: var(--paper); }
+/* Pen and rubber stand in a slot. The one in your hand comes up. */
+.template .stand { clip-path: inset(-60px -40px 0); } .template .tall { display: block; padding: 0; width: 46px; } .template .tall > span { display: block; width: 34px; margin: 0 auto; transform: translateY(3px); transition: transform 200ms cubic-bezier(.22, 1, .36, 1); } .template .tall[aria-pressed="true"] > span { transform: translateY(-24px); }
+.template .tall i { position: absolute; left: 14.5px; right: 14.5px; bottom: 7px; padding: 3px 0 2px; text-align: center; color: var(--paper); } .template .tall[aria-pressed="true"] i { background: var(--paper); color: #fff; } .template .tall:focus-visible { outline-offset: -3px; } .template .tall .tip { bottom: calc(100% + 32px); }
+/* ---- Toolbar: printed, like the title block. ---- */
+.printed { height: 60px; --ring: #fff; color: #fff; background: var(--sheet); border: 2px solid #fff; box-shadow: 0 0 0 5px var(--sheet), 0 14px 26px -6px rgb(6 10 40 / .55); }
+.printed button { padding: 9px 0 7px; } .printed button + button { box-shadow: inset 1px 0 0 rgb(255 255 255 / .5); } .printed .lot + .lot { border-left: 2px solid #fff; } .printed [aria-pressed="true"] { background: #fff; color: var(--sheet); }
+@media (hover: hover) and (pointer: fine) { .template button:not(.tall):not([aria-pressed="true"], :disabled):hover { background: rgb(255 255 255 / .16); } .template .tall:not([aria-pressed="true"]):hover > span { transform: translateY(-3px); } .printed button:not([aria-pressed="true"]):hover { background: rgb(255 255 255 / .16); } }
+/* Waiting below the edge it is only a sliver, so it says nothing about what is in your hand. */
+.v-blue:not([data-reach], [data-flash], [data-stay]) .dock:not(:focus-within) .kit [aria-pressed="true"]:not(.tall) { background: none; }
+/* Down the left: the same template stood on end. Letters in one column, holes in the next, and the pen lies on its side with its tip towards the sheet. */
+.v-blue[data-rail] .dock { left: 10px; bottom: auto; top: calc(50% + 22px); translate: 0 -50%; transform: translateX(-66px); } .v-blue[data-rail]:is([data-reach], [data-flash], [data-stay]) .dock, .v-blue[data-rail] .dock:focus-within { transform: none; }
+[data-rail] .kit { flex-direction: column; width: 68px; height: auto; } [data-rail] .kit .lot { flex-direction: column; } [data-rail] .template { padding: 10px 0; } [data-rail] .template .lot + .lot { margin: 8px 0 0; padding: 8px 0 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3); }
+[data-rail] .kit button { width: 100%; height: 44px; padding: 0 8px 0 7px; grid-template: 1fr / 14px 1fr; } [data-rail] .kit button i { order: -1; }
+[data-rail] .kit .steps { flex-direction: row; } [data-rail] .kit .steps button { width: 50%; height: 36px; padding: 0; grid-template: 1fr / 1fr; } [data-rail] .kit .steps i { display: none; } [data-rail] .kit .steps button::before { content: ""; position: absolute; inset: -8px 0 -10px; } [data-rail] .kit .steps svg { width: 22px; height: 22px; }
+[data-rail] .template .stand { clip-path: inset(-6px -420px -6px 0); } [data-rail] .template .tall { position: relative; width: 100%; padding: 0; } [data-rail] .template .tall > span { position: absolute; left: 0; top: 0; height: 120px; margin: 0; transform-origin: 0 0; transform: translate(64px, 5px) rotate(90deg); }
+[data-rail] .template .tall[aria-pressed="true"] > span { transform: translate(90px, 5px) rotate(90deg); } [data-rail] .template .tall i { left: 6px; right: auto; bottom: auto; top: 50%; width: 17px; height: 17px; padding: 1px 0 0; line-height: 16px; translate: 0 -50%; }
+[data-rail] .kit .tip, [data-rail] .template .tall .tip { bottom: auto; left: calc(100% + 10px); top: 50%; translate: 0 -50%; } [data-rail] .template .stand .tip { left: calc(100% + 32px); }
+[data-rail] .printed { width: 64px; } [data-rail] .printed button + button { box-shadow: inset 0 1px 0 rgb(255 255 255 / .5); } [data-rail] .printed .steps button + button { box-shadow: inset 1px 0 0 rgb(255 255 255 / .5); } [data-rail] .printed .lot + .lot { border-left: 0; border-top: 2px solid #fff; }
+@media (hover: hover) and (pointer: fine) { [data-rail] .template .tall:not([aria-pressed="true"]):hover > span { transform: translate(69px, 5px) rotate(90deg); } }
+/* Lights off: the desk goes dark and the ink is the only light in the room. */
+.v-blue { --sheet: var(--fill, var(--paper, #2448c8)); --beam: color-mix(in oklch, var(--paper, #2448c8) 45%, white); }
+.v-blue.c-black { --beam: #cfd6e6; }
+.v-blue[data-dark] { --sheet: var(--night, color-mix(in oklab, var(--paper) 30%, #04060e)); --light: rgb(255 255 255 / .28); --ring: #fff; }
+.v-blue[data-dark] .mat { box-shadow: 0 0 0 1px color-mix(in oklch, var(--beam) 55%, transparent), 0 0 70px -6px color-mix(in oklch, var(--paper) calc(var(--glow) * 100%), transparent); }
+.v-blue[data-dark] .world :is(.ink, .stamp), .v-blue[data-dark] .t { filter: drop-shadow(0 0 5px color-mix(in oklch, var(--beam) calc(var(--glow) * 100%), transparent)); }
+.v-blue[data-dark] .page { --ink: color-mix(in oklch, var(--beam) 22%, white); } .v-blue[data-dark] .page .ink { stroke: var(--ink); } .v-blue[data-dark] .page .t { color: var(--ink); }
+.v-blue[data-dark] .tug::after { background: #fff; }
+.v-blue[data-dark] .page.c-white { --ink: var(--line); }
+/* A white sheet needs a desk it can be seen on, and a colour for what is picked that shows on white. */
+.v-blue[data-open].c-white { --ground: #e4e9f4; } .v-blue[data-dark][data-open].c-white { --ground: #05070d; }
+.v-blue.c-white:not([data-dark]) { --pick: #b35c00; }
+.c-white:is(.proof, .gate), .v-blue.c-white :is(.mat, .prior, .laid, .flat) { background-image: none; }
+/* Printed in blue, and turned light when the lights go off. */
+.v-blue[data-dark].c-white :is(.bench, .scene) canvas, .v-blue[data-dark] .proof.c-white .print { filter: invert(1) hue-rotate(180deg); }
+@media (hover: hover) and (pointer: fine) { .stamp button:hover { background: color-mix(in srgb, var(--line, #fff) 14%, transparent); } }
+
+/* The rest of the set, and the sheet you were on a moment ago. */
+.under, .prior, .laid, .flat { background-color: var(--sheet); overflow: hidden; }
+.mat, .prior, .laid, .flat { background-image: var(--wash, none); background-size: 100% 100%; } .v-blue[data-dark] :is(.mat, .prior, .laid, .flat) { background-image: none; } .under { background: var(--mid, color-mix(in oklch, var(--sheet) 80%, black)); box-shadow: 0 0 0 .5px rgb(255 255 255 / .28), 0 10px 24px -14px rgb(16 22 60 / .42); } .prior { transform-origin: 0 0; }
+.v-blue[data-dark] .under { background: color-mix(in oklch, var(--sheet) 70%, black); box-shadow: 0 0 0 1px color-mix(in oklch, var(--beam) 30%, transparent); }
+.laid { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-shadow: 0 16px 34px -14px rgb(16 22 60 / .42); } .v-blue .scene { z-index: 42; } .v-blue:not([data-open]) :is(.scene, .bench) { pointer-events: none; } .unroll .rod { left: 0; top: 0; right: auto; bottom: auto; } .laid .world, .flat .world, .prior .world { position: absolute; left: 0; top: 0; }
+.unroll { position: absolute; inset: 0; } .flat { position: absolute; background-size: var(--fw, 100%) var(--fh, 100%); box-shadow: 0 16px 34px -14px rgb(16 22 60 / .42); } .unroll .tube { position: absolute; left: 0; top: 0; box-shadow: 0 10px 18px -4px rgb(6 8 30 / .5), 0 -3px 8px -2px rgb(6 8 30 / .22); }
+
+/* ---- All the sheets in a project ---- */
+.spread { position: absolute; inset: var(--bar) 0 0; z-index: 40; overflow: auto; background: var(--ground); padding: 34px var(--pad, 40px) 48px; transition: opacity 180ms ease; } @starting-style { .spread { opacity: 0; } } @keyframes arrive { from { opacity: 0; } }
+.spread[data-out] { opacity: 0; pointer-events: none; }
+.spread ul { display: flex; flex-wrap: wrap; gap: 26px 40px; } .spread li { position: relative; }
+.spread .pick, .spread .add { display: block; }
+.spread li > p { display: flex; align-items: baseline; gap: 12px; margin-top: 17px; padding-right: 40px; color: var(--ink-b); } .spread p b { font: 600 17px/1.3 var(--ui); font-variant-numeric: tabular-nums; } .spread p span { font: 500 14px/1.3 var(--ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The sheet you are on is held between cut marks. So is the one that is not there yet. */
+.spread [aria-current] .pick::before, .spread .add::before { content: ""; position: absolute; inset: -12px; pointer-events: none; --c: var(--ink-b); --t: 2px; --l: 22px;
+  background: linear-gradient(var(--c) 0 0) 0 0 / var(--l) var(--t), linear-gradient(var(--c) 0 0) 0 0 / var(--t) var(--l), linear-gradient(var(--c) 0 0) 100% 0 / var(--l) var(--t), linear-gradient(var(--c) 0 0) 100% 0 / var(--t) var(--l), linear-gradient(var(--c) 0 0) 0 100% / var(--l) var(--t), linear-gradient(var(--c) 0 0) 0 100% / var(--t) var(--l), linear-gradient(var(--c) 0 0) 100% 100% / var(--l) var(--t), linear-gradient(var(--c) 0 0) 100% 100% / var(--t) var(--l); background-repeat: no-repeat; }
+.spread .pick { position: relative; } .spread .add { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--ink-b); } .spread .add::before { inset: 0; --t: 1.5px; } .spread .add b { font: 700 15px/1 var(--din); }
+/* With the keyboard on a sheet, the cut marks join up. */
+.spread .pick:focus-visible { outline: 1px solid var(--ink-b); outline-offset: 11px; } .spread .add:focus-visible { outline: 1px solid var(--ink-b); outline-offset: -1px; }
+.bin { position: absolute; right: -8px; bottom: -7px; width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink-b); opacity: 0; } .bin:focus-visible { opacity: 1; } @media (hover: none) { .bin { opacity: 1; } } @media (hover: hover) and (pointer: fine) { .spread li:hover .bin { opacity: 1; } .bin:hover { color: #b3261e; } .spread .add:hover { background: var(--tint); } }
+.v-blue[data-spread] .dock { visibility: hidden; }
+/* Picked up, a sheet is a little nearer to you. The others move over, and the gap is where it would go. */
+.spread li { user-select: none; } .spread .pick { transition: scale 160ms cubic-bezier(.22, 1, .36, 1); } .spread li:is([data-lifted], [data-landing]) { z-index: 3; } .spread li[data-lifted] .pick { scale: 1.025; } /* Over another sheet its name would be blue on blue. The number is on the sheet too. */ .spread li > p { transition: opacity 120ms ease-out; } .spread li[data-lifted] > p { opacity: 0; } .spread li:is([data-lifted], [data-landing]) .proof { box-shadow: 0 22px 34px -14px rgb(6 8 30 / .6), 0 0 0 .5px rgb(255 255 255 / .4); }
+.v-blue[data-sorting], .v-blue[data-sorting] * { cursor: grabbing !important; } .v-blue[data-sorting] .bin { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .spread .pick { transition: none; } }
+
+/* ================= The white parts: blue ink on white, the sheet turned inside out ================= */
+:root { --rule-a: 30%; }
+.v-blue { --ground: #f3f5f9; --ink-b: var(--c-blue); --mute: #525c78; --rule-c: color-mix(in oklab, var(--ink-b) var(--rule-a), var(--ground)); --tint: color-mix(in oklab, var(--ink-b) 8%, var(--ground)); --ring: var(--ink-b); }
+[data-ground="white"] .v-blue { --ground: #fff; } [data-ground="green"] .v-blue { --ground: #dfe9dc; --mute: #475267; }
+
+.v-blue[data-open], .v-blue .spread { --ink-b: var(--paper); color: var(--ink-b); }
+.v-blue[data-dark] { --ground: #05070d; --ink-b: #a9bcff; --mute: #949eb8; --light: rgb(255 255 255 / .28); } .v-blue[data-dark] .spread, .v-blue[data-dark][data-open] { --ink-b: color-mix(in oklch, var(--paper) 40%, white); } .v-blue[data-dark] .c-black.spread, .v-blue[data-dark][data-open].c-black { --ink-b: #dfe3ec; }
+.v-blue kbd:not(.tip) { font: 700 12px/1 var(--din); opacity: .88; } .v-blue[data-slim] .strap kbd:not(.tip) { display: none; }
+
+/* ---- The bar ---- */
+.strap { position: absolute; z-index: 45; inset: 0 0 auto; height: 44px; --mark: var(--ink-b); padding-left: 84px; display: flex; align-items: stretch; background: var(--ground); color: var(--ink-b); border-bottom: 1px solid var(--rule-c); font: 700 14px/1 var(--din); white-space: nowrap; }
+/* It is only there while a sheet is. */
+.v-blue:not([data-open]) .strap { opacity: 0; visibility: hidden; transition: opacity 180ms ease, visibility 0s 180ms; }
+.cell { display: flex; align-items: center; justify-content: center; gap: 9px; padding: 1px 15px 0; border-left: 1px solid var(--rule-c); font: inherit; min-width: 0; transition: background-color 120ms ease; } .cell:focus-visible { outline: 2px solid var(--ink-b); outline-offset: -2px; } .cell:active { background: var(--tint); }
+.cell[aria-pressed="true"], .nums .cell[aria-current] { background: var(--ink-b); color: var(--ground); }
+.gap { flex: 1; border-left: 1px solid var(--rule-c); }
+.whose { display: flex; border-left: 1px solid var(--rule-c); max-width: 260px; min-width: 0; } .whose .cell { border: 0; display: block; font: 600 14.5px/44px var(--ui); padding: 0 14px; overflow: hidden; text-overflow: ellipsis; } .whose input { width: 228px; border: 0; padding: 0 14px; background: var(--tint); color: inherit; font: 600 14.5px/44px var(--ui); outline: 0; }
+.nums { display: flex; } .nums .cell { min-width: 38px; padding: 1px 8px 0; font-variant-numeric: tabular-nums; }
+.grasp { display: flex; flex: none; margin-right: 26px; border-right: 1px solid var(--rule-c); } .grasp[hidden] { display: none; } .grasp .say { align-self: center; padding: 1px 18px 0 0; color: var(--mute); overflow: hidden; text-overflow: ellipsis; } .grasp .say b { color: var(--ink-b); font-weight: 700; } .grasp .cell + .say { padding-left: 16px; border-left: 1px solid var(--rule-c); line-height: 44px; padding-top: 0; align-self: stretch; } .grasp .kind { stroke: currentColor; stroke-width: 2; fill: none; }
+.grasp .say[hidden] { display: none; } .grasp output span { margin-left: 9px; font-weight: 400; } .sizes { display: flex; border-left: 1px solid var(--rule-c); } .sizes .cell { width: 36px; padding: 0; border-left: 0; align-items: flex-end; } .sizes i { font: 400 15px/44px var(--hand); height: 44px; } .sizes .cell:nth-child(2) i { font-size: 19px; } .sizes .cell:nth-child(3) i { font-size: 24px; } .sizes .cell:nth-child(4) i { font-size: 31px; } .nibs svg { flex: none; stroke: currentColor; stroke-linecap: round; fill: none; } .strap .nibs .cell { align-items: center; } .nibs + .say { padding-left: 14px; } .align path { fill: none; stroke: currentColor; stroke-width: 2; } .strap[data-lean] .grasp kbd, .strap[data-tight~="bare"] .grasp output { display: none; } .strap[data-lean] .grasp > .cell { padding-inline: 10px; } .strap[data-tight~="fold"] .nibs .cell:not([data-now]) { display: none; }
+.grasp output { align-self: center; padding: 1px 16px 0 0; color: var(--mute); font-variant-numeric: tabular-nums; }
+.strap[data-tight] :is([data-do="all"]:not(.nums *), [data-do="whole"], [data-do="lights"], .near), .strap[data-tight]:not([data-tight="few-paper"]) [data-do="paper"], .strap[data-tight]:not([data-tight|="few"]) :is([data-do="send"], [data-do="key"]) { display: none; } .strap[data-tight]:not([data-tight|="few"]) .grasp { margin-right: 0; border-right: 0; } .strap[data-tight~="more"] :is(.whose, .nums, .grasp output) { display: none; } .strap > [data-do="shelf"] { flex: none; } .strap[data-short] .whose:not(:has(input)) { max-width: 150px; } .v-blue[data-spread] .strap .grasp { display: none; }
+.near { align-self: center; padding: 1px 16px 0; color: var(--mute); font-variant-numeric: tabular-nums; visibility: hidden; } .v-blue[data-near] .near { visibility: visible; }
+.strap > :is(.cell, .whose, .nums, .near) { transition: opacity 180ms ease, background-color 120ms ease; } [data-writing] .strap > :is(.cell, .whose, .nums, .near) { opacity: .28; }
+
+/* ---- The bar's own look. Pictures for what everyone knows, words for the rest, and each says its key when you rest on it. ---- */
+.strap.strap { height: var(--bar); border: 0; align-items: center; background: var(--paper); color: #fff; --ink-b: #fff; --ring: #fff; --mute: #fff; --tint: rgb(255 255 255 / .14); padding-right: 0; transition: background-color 260ms ease, color 180ms ease; }
+.strap.strap :is(.cell, .gap, .whose, .grasp, .sizes) { border: 0; } .strap.strap :is(.cell, .whose) { height: 100%; flex: none; } .strap.strap .whose { flex: 0 1 auto; } .strap.strap .whose .cell { flex: 0 1 auto; max-width: 100%; } .strap.strap .grasp { height: 100%; margin-right: 14px; }
+.strap .ico { fill: none; stroke: currentColor; stroke-width: 1.6; flex: none; } .strap [data-do="paper"] .ico { stroke-linecap: round; } .strap .cell { position: relative; } .strap .key { width: 44px; padding: 0; } .strap .key.wide { width: auto; padding: 1px 12px 0; gap: 8px; visibility: hidden; } .v-blue[data-near] .strap .key.wide { visibility: visible; } .key .near { padding: 0; color: inherit; visibility: inherit !important; }
+.strap .tip { font: 600 12px/1.2 var(--din); padding: 7px 9px; opacity: 0; } .strap .tip b { margin-left: 6px; opacity: .66; } .strap :is(.key, .nums .cell):focus-visible .tip { opacity: 1; } .strap .key[aria-expanded] .tip { opacity: 0 !important; } .strap :is([data-do="lights"], [data-do="paper"], [data-do="send"], [data-do="key"], [data-do="add"], .wide) .tip { left: auto; right: 4px; translate: none; }
+.strap.strap .back { gap: 9px; padding-right: 14px; }
+.strap.strap .whose :is(.cell, input) { line-height: var(--bar); height: 100%; } .strap.strap .sizes i { line-height: var(--bar); height: 100%; } .strap.strap .nums { height: 100%; } .strap.strap .grasp .cell + .say { border: 0; line-height: var(--bar); }
+.strap .key[aria-pressed="true"] { background: var(--ink-b); color: var(--paper); }
+/* Inside a project it is a strip of that project's own paper, and the name is a label stuck on it. */
+.v-blue[data-open] .strap.strap { background: var(--paper); color: #fff; --ink-b: #fff; --ring: #fff; --mute: rgb(255 255 255 / .86); --tint: rgb(255 255 255 / .16); --ground: var(--paper); box-shadow: 0 1px 0 rgb(255 255 255 / .3), 0 8px 16px -10px rgb(6 8 30 / .6); }
+.strap.strap .whose { background: #fff; margin: 0 10px 0 4px; color: var(--paper); } .strap.strap .whose input { background: #fff; color: var(--paper); }
+/* The label is white, so the sheet you are on is marked with a line under it. */
+.v-blue[data-open] .strap :is(.cell[aria-pressed="true"], .cell[aria-expanded], .nums .cell[aria-current]) { background: rgb(255 255 255 / .2); color: #fff; box-shadow: inset 0 -3px #fff; }
+.v-blue[data-dark][data-open] .strap.strap { background: color-mix(in oklch, var(--paper) 78%, black); } .v-blue[data-dark] .strap.strap .whose { background: #c9cfdf; }
+.v-blue[data-spread] .strap :is([data-do="paper"], [data-do="send"], [data-do="key"]), .v-blue[data-spread] .strap .grasp { visibility: hidden; }
+/* The tools come up once the sheet is down, not before. */
+.v-blue[data-opening] .dock { visibility: hidden; transform: translateY(66px); } .v-blue[data-opening][data-rail] .dock { transform: translateX(-66px); }
+@media (hover: hover) and (pointer: fine) { .strap :is(.key, .nums .cell):hover .tip { opacity: 1; transition: opacity 120ms ease-out 500ms; } .v-blue[data-tips] :is(.strap, .kit) :is(.key, .cell, button):hover .tip { transition: none; } .v-blue :is(.strap, .kit) [data-hush] .tip { opacity: 0 !important; transition: none; } .strap .whose .cell:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .22em; } }
+
+/* ---- Paper ---- */
+
+/* ---- A true small copy of a sheet, and the roller a sheet runs out from ---- */
+.proof { display: block; position: relative; overflow: hidden; background: var(--sheet-p, var(--fill)) var(--wash, none) 0 0 / 100% 100%; box-shadow: 0 0 0 .5px rgb(10 16 50 / .28), 0 1px 2px rgb(16 22 60 / .2), 0 14px 28px -14px rgb(16 22 60 / .45); text-align: start; } .print { position: absolute; left: 0; top: 0; display: block; pointer-events: none; } .scaled { position: absolute; left: 0; top: 0; display: block; width: calc(var(--pw) * 1px); height: calc(var(--ph) * 1px); transform-origin: 0 0; pointer-events: none; } .scaled .page { position: absolute; left: 0; top: 0; } .v-blue .scaled .page .ink { stroke-width: max(var(--ink-w), var(--thin)); }
+.v-blue[data-dark] .proof { --sheet-p: var(--night); background-image: none; box-shadow: 0 0 0 1px color-mix(in oklab, var(--paper) 55%, #8894c0); }
+.bench .print { transition: none; }
+.rod { position: absolute; top: 0; bottom: 0; width: 24px; z-index: 2; border-radius: 0 0 2px 2px; background: linear-gradient(to right, var(--hi, color-mix(in oklch, var(--paper) 80%, white)), var(--mid, var(--paper)) 30%, var(--mid, var(--paper)) 58%, var(--lo, color-mix(in oklch, var(--paper) 66%, black))); box-shadow: 0 9px 14px -6px rgb(6 8 30 / .55); } .rod.l { left: 0; } .rod.r { right: 0; }
+.rod::after { content: ""; position: absolute; top: 9px; bottom: 9px; width: 14px; pointer-events: none; } .rod.l::after { left: 100%; background: linear-gradient(to right, var(--cast, rgb(6 8 30 / .42)), transparent); } .rod.r::after { right: 100%; background: linear-gradient(to left, var(--cast, rgb(6 8 30 / .42)), transparent); }
+.rod svg { position: absolute; left: 0; top: -7px; width: 100%; height: 14px; fill: none; stroke: var(--etch, rgb(255 255 255 / .62)); stroke-width: .9; } .rod svg * { vector-effect: non-scaling-stroke; } .rod .face { fill: var(--face, color-mix(in oklch, var(--paper) 74%, black)); stroke: var(--etch, rgb(255 255 255 / .3)); } .c-black .rod .face { fill: #2b2b2d; } .c-black .hung:not(.c-black) .rod .face { fill: var(--face, color-mix(in oklch, var(--paper) 74%, black)); }
+.line { position: absolute; top: 6px; bottom: 0; width: 1px; background: var(--etch, rgb(255 255 255 / .5)); }
+.v-blue[data-dark] .rod { filter: brightness(.78); }
+
+/* Menus and questions are the app talking, so they are plain and quiet: clean type on white, whatever sheet is behind them. */
+.v-blue .menu { max-height: calc(100% - 16px); overflow: auto; min-width: 184px; padding: 5px; border-radius: 11px; font: 500 13.5px/1.3 var(--ui); box-shadow: 0 0 0 1px rgb(22 24 29 / .08), 0 2px 6px rgb(22 24 29 / .08), 0 12px 32px -6px rgb(22 24 29 / .24); }
+.v-blue .menu button { position: relative; display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 7px 11px; border-radius: 7px; white-space: nowrap; } .v-blue .menu button:focus { background: #efefec; } .v-blue .menu .bad { color: #b3261e; } .v-blue .menu .bad:focus { background: #fbeceb; }
+.v-blue .menu [role="menuitemradio"] { padding-right: 36px; } .menu [aria-checked="true"]::after { content: ""; position: absolute; right: 14px; top: calc(50% - 7px); width: 5px; height: 9px; border: solid currentColor; border-width: 0 1.7px 1.7px 0; transform: rotate(42deg); }
+.menu .dot { flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--fill); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .14); }
+.v-blue .ask { width: min(400px, 90vw); padding: 24px; border-radius: 16px; background: #fff; color: #16181d; --ring: #16181d; font: 14px/1.5 var(--ui); } .v-blue .ask h2 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; } .v-blue .ask p { color: #50545e; text-wrap: pretty; } .v-blue .ask button { height: 38px; padding: 0 16px; font-weight: 600; } .v-blue .ask button:first-child { background: #ecece8; }
+.v-blue[data-dark] :is(.menu, .ask) { background: #26262a; color: #ececee; --ring: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 16px 40px rgb(0 0 0 / .5); } .v-blue[data-dark] .menu button:focus { background: rgb(255 255 255 / .09); } .v-blue[data-dark] .menu .bad { color: #ff9c94; } .v-blue[data-dark] .menu .bad:focus { background: rgb(255 120 110 / .13); } .v-blue[data-dark] .ask p { color: #a9acb4; } .v-blue[data-dark] .ask button:first-child { background: rgb(255 255 255 / .1); } .v-blue[data-dark] .ask .danger { background: #c93a30; } .v-blue[data-dark] .menu .dot { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3); }
+.warn button::before { content: ""; position: absolute; inset: -10px; } .warn button { position: relative; } .warn button::before { inset: -6px; }
+
+/* ---- How things come and go. Each leaves from wherever it has got to, the way it came. ---- */
+.v-blue .menu { transform-origin: var(--from, 0) 0; transition: opacity 130ms ease-out, transform 160ms cubic-bezier(.22, 1, .36, 1); } @starting-style { .v-blue .menu { opacity: 0; transform: scale(.95); } } .v-blue .menu[data-out] { opacity: 0; transform: scale(.98); transition-duration: 90ms; }
+.v-blue .ask, .v-blue .ask::backdrop { opacity: 0; transition: opacity 140ms ease-out, transform 200ms cubic-bezier(.22, 1, .36, 1), overlay 140ms allow-discrete, display 140ms allow-discrete; } .v-blue .ask { transform: scale(.97); } .v-blue .ask:not([open]) { pointer-events: none; }
+.v-blue .ask[open], .v-blue .ask[open]::backdrop { opacity: 1; transform: none; } @starting-style { .v-blue .ask[open], .v-blue .ask[open]::backdrop { opacity: 0; } .v-blue .ask[open] { transform: scale(.97); } }
+/* A press answers under your finger. */
+.v-blue .warn button { transition: transform 150ms ease-out, background-color 120ms ease; } .v-blue .warn button:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) { .strap.strap .whose .cell:hover { background: none; } }
+/* With a key there is nothing to follow, so nothing moves. */
+.v-blue[data-keyed] :is(.menu, .papers, .ask, .toast, .dock, .tall > span), .v-blue[data-keyed] .ask::backdrop { transition-duration: 0s; }
+.v-blue[data-still], .v-blue[data-still]::before, .v-blue[data-still] * { transition: none !important; }
+::view-transition { pointer-events: none; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; animation-timing-function: ease; }
+@media (prefers-reduced-motion: reduce) { .v-blue :is(.menu, .toast, .papers, .ask) { transform: none !important; clip-path: none !important; } }
+
+/* Something is wrong with your files. Black, so it is never taken for the sheet or for ink, and it stays. */
+.warn { position: absolute; z-index: 90; left: 50%; top: calc(var(--bar) + 14px); translate: -50% 0; width: max-content; max-width: min(760px, calc(100% - 32px)); display: flex; align-items: center; gap: 18px; padding: 10px 10px 10px 16px; background: #15161a; color: #fff; font-size: 14px; line-height: 1.4; text-wrap: pretty; box-shadow: 0 8px 24px -6px rgb(6 10 40 / .5); --ring: #fff; }
+.warn button { flex: none; height: 32px; padding: 0 12px; background: #fff; color: #15161a; font-weight: 600; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; }
+}
+
+/* ================= Sending a sheet ================= */
+.qm { font: 700 19px/1 var(--din); padding-top: 1px; }
+.copy-of { display: block; width: 100%; height: 100%; }
+.out { position: relative; } .v-blue:not([data-keyed]) .send :is(:focus-visible, label:has(:focus-visible)) { outline: 0; }
+
+.v-blue[data-keyed] :is(.press, .sheet-out, .press > *) { transition-duration: 0s !important; transition-delay: 0s !important; }
+@media (prefers-reduced-motion: reduce) { :is(.press, .sheet-out) { transition-delay: 0s !important; } }

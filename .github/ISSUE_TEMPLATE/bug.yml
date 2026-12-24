@@ -1,0 +1,26 @@
+name: Something's broken
+description: It crashed, looks wrong, or doesn't do what it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what happened, and what you expected. Drop a screenshot in here if you have one.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Your computer
+      options: [Mac, Windows]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Whitepen version
+      description: It's in Settings, under About.
+      placeholder: "1.0.0"
+    validations:
+      required: true

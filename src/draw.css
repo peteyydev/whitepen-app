@@ -1,0 +1,311 @@
+/* ================= Cool paper: the drawing screen ================= */
+/* The window keeps its own colour round the edge, and the desk is a panel inside it, like the folders page. */
+.v-blue[data-open] { background: var(--app); }
+.v-blue[data-open]::before { content: ""; position: absolute; z-index: 37; inset: var(--bar) 6px 6px; border-radius: 10px; background: var(--ground); pointer-events: none; }
+.v-blue[data-open] .bench { clip-path: inset(var(--bar) 6px 6px round 10px); }
+
+/* ---- The bar: a breadcrumb, the sheets as tabs, and plain pictures ---- */
+.v-blue[data-open] .strap.strap.strap { height: var(--bar); padding: 0 10px 0 84px; gap: 2px; background: var(--app); color: var(--text); --ink-b: var(--text); --ring: var(--text); --mute: var(--quiet); --tint: rgb(18 24 38 / .07); --over: rgb(255 255 255 / .55); --on: #cfd7e6; box-shadow: none; font: 500 13.5px/1 var(--ui); }
+.v-blue[data-dark][data-open] .strap.strap.strap { --tint: rgb(255 255 255 / .06); --over: rgb(255 255 255 / .07); --on: rgb(255 255 255 / .12); }
+.v-blue[data-open] .strap.strap.strap .cell { height: 32px; padding: 0 10px; border: 0; border-radius: 8px; gap: 7px; color: var(--soft); font: 500 13.5px/1 var(--ui); box-shadow: none; background: none; transition: background-color 120ms ease, transform 150ms ease-out; }
+.v-blue[data-open] .strap.strap.strap .cell:active { transform: scale(.97); background: var(--tint); }
+.v-blue[data-open] .strap.strap.strap .cell:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.v-blue[data-open] .strap.strap.strap .back { padding: 0 6px 0 4px; gap: 7px; color: var(--quiet); }
+.v-blue[data-open] .strap.strap.strap .back .ico { width: 8px; height: 11px; stroke-width: 1.7; }
+.v-blue[data-open] .strap.strap.strap .whose { height: 32px; margin: 0 auto 0 0; align-items: center; background: none; color: var(--text); }
+.v-blue[data-open] .strap.strap.strap .whose::before { content: "/"; padding: 0 3px 0 2px; color: var(--quiet); opacity: .55; font-weight: 400; }
+.v-blue[data-open] .strap.strap.strap .whose .cell { display: block; height: 32px; padding: 0 8px; color: var(--text); font: 600 13.5px/32px var(--ui); text-decoration: none; }
+.v-blue[data-open] .strap.strap.strap .whose input { width: 200px; height: 28px; padding: 0 8px; border-radius: 6px; background: var(--panel); color: var(--text); font: 600 13.5px/28px var(--ui); box-shadow: 0 0 0 1px var(--hair); }
+.v-blue[data-open] .strap.strap.strap .gap { flex: 0 0 0; margin-left: auto; }
+/* The sheets: a track with the one you are on lifted out of it. */
+.v-blue[data-open] .strap.strap.strap .nums { height: auto; align-items: center; gap: 4px; margin-left: 12px; }
+.v-blue[data-open] .strap.strap.strap .track { display: flex; padding: 3px; gap: 2px; border-radius: 10px; background: #d0d8e7; }
+.v-blue[data-open] .strap.strap.strap .track .cell { height: 28px; min-width: 30px; padding: 0 10px; border-radius: 7px; gap: 6px; color: var(--soft); }
+.v-blue[data-open] .strap.strap.strap .track .cell b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--quiet); }
+.v-blue[data-open] .strap.strap.strap .track .cell[aria-current] { background: var(--panel); color: var(--text); box-shadow: 0 0 0 .5px rgb(18 24 38 / .1), 0 1px 2px rgb(18 24 38 / .12); }
+.v-blue[data-open] .strap.strap.strap .track .cell[aria-current] b { color: var(--paper); }
+.v-blue[data-open] .strap.strap.strap .nums:not([data-named]) .sn { display: none; }
+.v-blue[data-open] .strap.strap.strap .sn { max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
+.v-blue[data-dark][data-open] .strap.strap.strap .track { background: rgb(255 255 255 / .06); }
+.v-blue[data-dark][data-open] .strap.strap.strap .track .cell[aria-current] { background: rgb(255 255 255 / .14); box-shadow: none; }
+.v-blue[data-dark][data-open] .strap.strap.strap .track .cell[aria-current] b { color: color-mix(in oklch, var(--paper) 40%, white); }
+/* A dark sidebar colour makes the bar dark too, so its words and pictures turn light, as on the folders page. */
+.v-blue:is([data-side=blue], [data-side=green], [data-side=plum], [data-side=ink])[data-open] .strap.strap.strap { --text: #fff; --soft: rgb(255 255 255 / .86); --quiet: rgb(255 255 255 / .66); --panel: rgb(255 255 255 / .16); --hair: rgb(255 255 255 / .14); --tint: rgb(255 255 255 / .1); --over: rgb(255 255 255 / .1); --on: rgb(255 255 255 / .18); }
+.v-blue:is([data-side=blue], [data-side=green], [data-side=plum], [data-side=ink])[data-open] .strap.strap.strap .track { background: rgb(255 255 255 / .08); }
+.v-blue:is([data-side=blue], [data-side=green], [data-side=plum], [data-side=ink])[data-open] .strap.strap.strap .track .cell[aria-current] { box-shadow: none; }
+.v-blue:is([data-side=blue], [data-side=green], [data-side=plum], [data-side=ink])[data-open] .strap.strap.strap .track .cell[aria-current] b { color: #fff; }
+.v-blue:is([data-side=blue], [data-side=green], [data-side=plum], [data-side=ink])[data-open] .strap.strap.strap .whose::before { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .v-blue:is([data-side=blue], [data-side=green], [data-side=plum], [data-side=ink])[data-open] .strap.strap.strap .track .cell:hover:not([aria-current]) { background: rgb(255 255 255 / .08); } }
+/* Pictures, with nothing round them until you point at one. */
+.v-blue[data-open] .strap.strap.strap :is(.key, [data-do="add"]) { width: 32px; padding: 0; }
+.v-blue[data-open] .strap.strap.strap :is(.key[aria-pressed="true"], .key[aria-expanded], .cell[aria-expanded]) { background: var(--on); color: var(--text); box-shadow: none; }
+.v-blue[data-open] .strap.strap.strap .ico { stroke-width: 1.5; }
+.v-blue[data-open] .strap.strap.strap [data-do="whole"] { display: none; }
+.v-blue[data-open] .strap.strap.strap > [data-do="all"] { margin-left: 0; }
+.v-blue[data-open] .strap.strap.strap .tip { font: 500 12px/1.2 var(--ui); padding: 6px 8px; }
+@media (hover: hover) and (pointer: fine) {
+  .v-blue[data-open] .strap.strap.strap .cell:hover:not([aria-current], [aria-pressed="true"], [aria-expanded]) { background: var(--over); }
+  .v-blue[data-open] .strap.strap.strap .track .cell:hover:not([aria-current]) { background: rgb(255 255 255 / .5); }
+  .v-blue[data-dark][data-open] .strap.strap.strap .track .cell:hover:not([aria-current]) { background: rgb(255 255 255 / .07); }
+  .v-blue[data-open] .strap.strap.strap .whose .cell:hover { text-decoration: none; background: var(--over); }
+}
+
+/* ---- The tools: a white card that stays put ---- */
+.v-blue[data-open]:not([data-opening], [data-spread]) .dock { transform: none; }
+.v-blue .dock { bottom: 18px; }
+.v-blue[data-rail] .dock { left: 16px; top: calc((100% + var(--bar)) / 2); }
+.toolcard { display: flex; gap: 2px; padding: 6px; border-radius: 14px; background: #fff; color: var(--soft); pointer-events: auto; box-shadow: 0 0 0 1px rgb(18 24 38 / .07), 0 1px 2px rgb(18 24 38 / .06), 0 12px 28px -12px rgb(18 24 38 / .24); }
+.toolcard .lot { display: flex; gap: 2px; }
+.toolcard .lot + .lot::before { content: ""; flex: none; width: 1px; margin: 7px 3px; background: var(--hair); }
+[data-rail] .toolcard, [data-rail] .toolcard .lot { flex-direction: column; }
+[data-rail] .toolcard .lot + .lot::before { width: auto; height: 1px; margin: 3px 7px; }
+.tools:is(.toolcard, .undos, .zooms) button { width: 40px; height: 40px; border-radius: 9px; color: inherit; transition: transform 150ms ease-out, background-color 120ms ease; }
+.tools:is(.toolcard, .undos, .zooms) button:active { transform: scale(.97); }
+.tools:is(.toolcard, .undos, .zooms) button:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.toolcard [aria-pressed="true"] { background: color-mix(in oklch, var(--paper) 13%, white); color: var(--paper); }
+/* Pressed twice, a shape stays in your hand. A dot says so. */
+.toolcard [data-keep]::after { content: ""; position: absolute; right: 5px; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+/* Each says its name and key when you rest on it, to the side of the card. */
+.tools:is(.toolcard, .undos, .zooms) .tip { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; column-gap: 8px; padding: 6px 8px; font: 500 12px/1.3 var(--ui); }
+.tools:is(.toolcard, .undos, .zooms) .tip b { margin: 0; padding: 1px 5px; border-radius: 4px; background: rgb(255 255 255 / .14); font-weight: 500; opacity: 1; color: rgb(255 255 255 / .8); }
+.tools:is(.toolcard, .undos, .zooms) .tip small { grid-column: 1 / -1; margin-top: 3px; font-size: 11.5px; color: rgb(255 255 255 / .62); }
+[data-rail] .toolcard .tip { bottom: auto; left: calc(100% + 14px); top: 50%; translate: 0 -50%; }
+@media (hover: hover) and (pointer: fine) {
+  .tools:is(.toolcard, .undos, .zooms) button:hover:not([aria-pressed="true"], :disabled) { background: #edf0f6; }
+  .v-blue .tools:is(.undos, .zooms) button:hover .tip { opacity: 1; transition: opacity 120ms ease-out 500ms; }
+  .v-blue[data-tips] .tools button:hover .tip { transition: none; }
+  .v-blue .tools [data-hush] .tip { opacity: 0 !important; transition: none; }
+}
+.v-blue .tools:is(.undos, .zooms) button:focus-visible .tip { opacity: 1; }
+
+/* ---- Undo in one corner, the zoom in the other ---- */
+.tools:is(.undos, .zooms) { position: absolute; z-index: 50; bottom: 18px; gap: 0; padding: 4px; border-radius: 12px; background: #fff; color: var(--soft); box-shadow: 0 0 0 1px rgb(18 24 38 / .07), 0 1px 2px rgb(18 24 38 / .06), 0 8px 20px -10px rgb(18 24 38 / .2); opacity: 0; visibility: hidden; transition: opacity 180ms ease, visibility 0s 180ms; }
+.undos { left: 18px; } .zooms { right: 18px; }
+.tools:is(.undos, .zooms) button { width: 36px; height: 36px; }
+.undos button:disabled { color: var(--quiet); opacity: .4; cursor: default; }
+.undos button:disabled:active { transform: none; }
+.zooms .fit { width: auto; min-width: 52px; padding: 0 8px; font: 500 13px/1 var(--ui); font-variant-numeric: tabular-nums; color: var(--text); }
+.zooms .zr, .v-blue[data-near] .zooms .zf { display: none; } .v-blue[data-near] .zooms .zr { display: inline; }
+.zooms .tip { left: auto; right: 0; translate: none; }
+.undos .tip { left: 0; translate: none; }
+.v-blue[data-open]:not([data-opening], [data-spread]) .tools:is(.undos, .zooms) { opacity: 1; visibility: visible; transition: opacity 220ms ease; }
+
+/* ---- What you hold: a small floating bar over the sheet ---- */
+.holdbar { position: absolute; z-index: 46; left: 0; top: 0; display: flex; align-items: center; gap: 2px; max-width: calc(100% - 24px); height: 44px; padding: 0 6px; border-radius: 12px; background: #fff; color: var(--soft); font: 500 13px/1 var(--ui); white-space: nowrap; box-shadow: 0 0 0 1px rgb(18 24 38 / .07), 0 1px 2px rgb(18 24 38 / .06), 0 12px 28px -12px rgb(18 24 38 / .26); transition: opacity 120ms ease; }
+.holdbar[hidden], .v-blue:not([data-open]) .holdbar, .v-blue:is([data-spread], [data-opening], [data-sending]) .holdbar { display: none; }
+.holdbar[data-busy] { opacity: 0; pointer-events: none; }
+.holdbar output { padding: 0 8px 0 6px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.holdbar output span { margin-left: 8px; font-weight: 400; color: var(--quiet); }
+.holdbar > .cell, .holdbar .sizes .cell { height: 32px; padding: 0 10px; border: 0; border-radius: 8px; gap: 8px; color: var(--soft); font: 500 13px/1 var(--ui); transition: background-color 120ms ease, transform 150ms ease-out; }
+.holdbar .cell:active { transform: scale(.97); background: #e4e9f2; }
+.holdbar .cell:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.holdbar kbd { font: 500 11.5px/1 var(--ui); color: var(--quiet); opacity: 1; }
+.holdbar > * + :is(.sizes, .cell, .say) { margin-left: 2px; }
+.holdbar > :is(.sizes, .say):not(:first-child)::before, .holdbar > output + .cell::before { content: ""; flex: none; align-self: center; width: 1px; height: 20px; margin-right: 6px; background: var(--hair); }
+.holdbar .say { display: flex; align-items: center; padding: 0 8px 0 0; color: var(--quiet); }
+.holdbar .say b { margin-inline: .3em; color: var(--text); font-weight: 600; }
+.holdbar .say[hidden] { display: none; }
+/* Sizes and thicknesses: a small track, the one you have lifted out of it. */
+.holdbar .sizes { display: flex; align-items: center; gap: 2px; border: 0; }
+.holdbar .sizes .cell { width: 34px; height: 30px; padding: 0; align-items: center; }
+.holdbar .sizes i { height: auto; font: 400 15px/1 var(--hand); color: inherit; }
+.holdbar .sizes .cell:nth-child(2) i { font-size: 18px; } .holdbar .sizes .cell:nth-child(3) i { font-size: 22px; } .holdbar .sizes .cell:nth-child(4) i { font-size: 27px; }
+.holdbar .sizes [aria-pressed="true"] { background: color-mix(in oklch, var(--paper) 13%, white); color: var(--paper); }
+.holdbar .nibs svg { width: 22px; height: 22px; stroke: currentColor; stroke-linecap: round; fill: none; }
+.holdbar .kind { stroke: currentColor; stroke-width: 2; fill: none; }
+.holdbar .align path { fill: none; stroke: currentColor; stroke-width: 1.8; }
+.holdbar [data-do="del"]:hover { color: #b3261e; }
+@media (hover: hover) and (pointer: fine) { .holdbar .cell:hover:not([aria-pressed="true"]) { background: #edf0f6; } }
+
+/* ---- Lights off: the same pieces, dark ---- */
+.v-blue[data-dark] :is(.toolcard, .holdbar, .tools.undos, .tools.zooms) { background: #232327; color: var(--soft); box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 12px 28px -12px rgb(0 0 0 / .6); }
+.v-blue[data-dark] :is(.toolcard [aria-pressed="true"], .holdbar .sizes [aria-pressed="true"]) { background: color-mix(in oklch, var(--paper) 38%, #232327); color: color-mix(in oklch, var(--paper) 35%, white); }
+.v-blue[data-dark] .holdbar .cell:active { background: rgb(255 255 255 / .1); }
+@media (hover: hover) and (pointer: fine) {
+  .v-blue[data-dark] .tools:is(.toolcard, .undos, .zooms) button:hover:not([aria-pressed="true"], :disabled), .v-blue[data-dark] .holdbar .cell:hover:not([aria-pressed="true"]) { background: rgb(255 255 255 / .07); }
+}
+
+/* ================= All the sheets in a folder ================= */
+.v-blue .spread { inset: var(--bar) 6px 6px; border-radius: 10px; background: var(--ground); padding: 30px var(--pad, 44px) 56px; scrollbar-width: thin; }
+.sheets-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+.sheets-top > div { min-width: 0; }
+.sheets-top h1 { color: var(--text); font: 600 24px/1.25 var(--ui); letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheets-top p { margin-top: 4px; color: var(--quiet); font: 400 13.5px/1.4 var(--ui); }
+.v-blue .sheets-top .again { height: 34px; padding: 0 12px; gap: 10px; }
+.sheets-top .again span { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.sheets-top .again kbd { font: 500 11.5px/1 var(--ui); color: var(--quiet); opacity: 1; }
+.v-blue .spread ul { gap: 30px 28px; }
+.v-blue .spread .pick { display: block; height: auto; padding: 0; border-radius: 6px; background: none; box-shadow: none; }
+.v-blue .spread .pick > .proof { max-width: none; white-space: normal; }
+.v-blue .spread .pick::before, .v-blue .spread .add::before { content: none; }
+.v-blue .spread li[aria-current] .proof { outline: 2px solid var(--paper); outline-offset: 3px; }
+.v-blue[data-dark] .spread li[aria-current] .proof { outline-color: color-mix(in oklch, var(--paper) 45%, white); }
+.v-blue .spread .pick:focus-visible { outline: 2px solid var(--text); outline-offset: 7px; }
+.v-blue .spread li > p { gap: 8px; margin-top: 12px; padding-right: 0; color: var(--text); }
+.v-blue .spread li > p b { font: 600 13.5px/1.3 var(--ui); color: #7a8399; }
+.v-blue .spread li[aria-current] > p b { color: var(--paper); }
+.v-blue[data-dark] .spread li[aria-current] > p b { color: color-mix(in oklch, var(--paper) 45%, white); }
+.v-blue .spread li > p span { font: 600 13.5px/1.3 var(--ui); color: var(--text); }
+.v-blue .spread li > small { display: block; margin-top: 2px; color: var(--quiet); font: 400 12.5px/1.4 var(--ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-blue .spread li[data-lifted] > small { opacity: 0; }
+/* More for one sheet, there when you point at it. */
+.ellip { position: absolute; right: 8px; top: 8px; z-index: 2; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: #fff; color: var(--soft); box-shadow: 0 0 0 1px rgb(18 24 38 / .08), 0 2px 6px rgb(18 24 38 / .18); opacity: 0; transition: opacity 120ms ease, transform 150ms ease-out; }
+.ellip:active { transform: scale(.97); } .ellip:focus-visible, .ellip[aria-expanded] { opacity: 1; } .ellip:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+@media (hover: none) { .ellip { opacity: 1; } }
+@media (hover: hover) and (pointer: fine) { .spread li:hover .ellip { opacity: 1; } }
+.v-blue[data-sorting] .ellip { visibility: hidden; }
+.v-blue[data-dark] .ellip { background: #2a2a2e; color: var(--soft); box-shadow: 0 0 0 1px rgb(255 255 255 / .1); }
+/* The one that is not there yet. */
+.v-blue .spread .add { width: 100%; display: grid; place-items: center; border-radius: 6px; color: var(--paper); background: none; box-shadow: inset 0 0 0 1.5px transparent; outline: 1.5px dashed rgb(18 24 38 / .2); outline-offset: -1.5px; transition: background-color 120ms ease; }
+.v-blue .spread .add:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.v-blue .spread li[data-sheet="add"] > p b { color: #7a8399; }
+.v-blue[data-dark] .spread .add { outline-color: rgb(255 255 255 / .2); color: color-mix(in oklch, var(--paper) 45%, white); }
+@media (hover: hover) and (pointer: fine) { .v-blue .spread .add:hover { background: rgb(18 24 38 / .03); } .v-blue[data-dark] .spread .add:hover { background: rgb(255 255 255 / .04); } }
+
+/* ================= The small pieces: paper, sending, the menu, a word from the app, the welcome ================= */
+.v-blue { --card: #fff; --well: #eef1f6; --track: #e6ebf3; --faint: #69728a; --rim: rgb(18 24 38 / .12); --lift: 0 0 0 1px rgb(18 24 38 / .08), 0 1px 2px rgb(18 24 38 / .06), 0 16px 36px -14px rgb(18 24 38 / .32); --ringed: var(--paper); --bad: #b42318; }
+.v-blue[data-dark] { --card: #232327; --well: rgb(255 255 255 / .07); --track: rgb(255 255 255 / .06); --faint: #9a9da6; --rim: rgb(255 255 255 / .14); --lift: 0 0 0 1px rgb(255 255 255 / .1), 0 16px 36px -14px rgb(0 0 0 / .7); --ringed: color-mix(in oklch, var(--paper) 45%, white); --bad: #ff9c94; }
+
+/* ---- Paper and colour: a card that drops from its button ---- */
+.papers { position: absolute; z-index: 46; top: calc(var(--bar) + 6px); width: min(336px, calc(100% - 28px)); max-height: calc(100% - var(--bar) - 18px); overflow: auto; display: grid; gap: 18px; padding: 16px; border-radius: 14px; background: var(--card); color: var(--text); font: 500 12px/16px var(--ui); box-shadow: var(--lift); transform-origin: var(--from, 100%) 0; transition: opacity 140ms ease-out, transform 180ms cubic-bezier(.22, 1, .36, 1); }
+@starting-style { .papers { opacity: 0; transform: scale(.96); } } .papers[data-out] { opacity: 0; transform: scale(.98); transition-duration: 100ms; }
+.papers header, .papers footer, .papers [role="radiogroup"] > p { display: flex; align-items: center; justify-content: space-between; }
+.papers h2 { font: 600 14px/18px var(--ui); } .papers header kbd { padding: 1px 6px; border-radius: 5px; background: var(--well); color: var(--quiet); font: inherit; opacity: 1; }
+.papers [role="radiogroup"] { display: grid; gap: 10px; } .papers p span, .papers footer span { color: var(--quiet); }
+.papers input, .hues input, .papers-of input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+.inks { display: grid; grid-template-columns: repeat(9, 1fr); margin: -3px -2px; }
+.ink { position: relative; display: grid; place-items: center; height: 36px; cursor: pointer; }
+.ink i { width: 30px; height: 30px; border-radius: 50%; background: var(--fill); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); transition: transform 150ms ease-out; }
+.ink.c-white i { background: #f7f8fa; box-shadow: inset 0 0 0 1px rgb(18 24 38 / .16); }
+.ink :checked + i { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--paper); } .ink.c-white :checked + i { box-shadow: inset 0 0 0 1px rgb(18 24 38 / .16), 0 0 0 2px var(--card), 0 0 0 3.5px var(--paper); }
+.v-blue[data-dark] .ink i { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); } .v-blue[data-dark] .ink :checked + i { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px color-mix(in oklch, var(--paper) 45%, white); }
+.ink:active i { transform: scale(.94); }
+.papers-of { --ringed: var(--paper); } .v-blue[data-dark] .papers-of { --ringed: color-mix(in oklch, var(--paper) 45%, white); }
+.patterns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }
+.tile { position: relative; display: grid; gap: 6px; color: var(--soft); cursor: pointer; }
+.tile svg { display: block; width: 100%; aspect-ratio: 96 / 54; border-radius: 8px; background: var(--fill); fill: none; stroke: color-mix(in srgb, var(--line) 70%, transparent); stroke-width: 1; transition: transform 150ms ease-out, background-color 180ms ease; }
+.tile :is(.k-grid, .k-lines) { stroke: color-mix(in srgb, var(--line) 34%, transparent); } .tile .k-iso { stroke: color-mix(in srgb, var(--line) 26%, transparent); } .tile .k-dots { stroke-width: 2.2; stroke-linecap: round; }
+.v-blue .papers-of.c-white .tile svg, .v-blue.c-white .tile svg { box-shadow: inset 0 0 0 1px var(--rim); } .v-blue[data-dark] .papers-of.c-white .tile svg, .v-blue[data-dark].c-white .tile svg { background: var(--night); }
+.v-blue .tile.tile :checked + svg { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--ringed); } .v-blue.c-white .tile.tile :checked + svg { box-shadow: inset 0 0 0 1px var(--rim), 0 0 0 2px var(--card), 0 0 0 3.5px var(--ringed); }
+.tile :checked ~ span { color: var(--text); font-weight: 600; } .tile:active svg { transform: scale(.97); }
+/* By keyboard the ring turns dark rather than growing, so it never sits on the colour next to it. */
+.v-blue.v-blue[data-keyed] :is(.ink.ink :focus-visible + i, .tile.tile :focus-visible + svg) { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--text); outline: 2px solid transparent; } .tile :focus-visible + svg { border-radius: 8px; }
+.papers footer { padding-top: 14px; border-top: 1px solid var(--hair); }
+.papers footer button { position: relative; margin: -6px -8px; padding: 6px 8px; border-radius: 7px; color: var(--act); font: 600 13px/16px var(--ui); transition: transform 150ms ease-out, background-color 120ms ease; }
+.papers footer button::before { content: ""; position: absolute; inset: -6px 0; } .papers footer button:active { transform: scale(.97); } .papers footer button:focus-visible { outline: 2px solid var(--text); outline-offset: 0; }
+.v-blue[data-dark] .papers footer button { color: color-mix(in oklch, var(--c-blue) 55%, white); }
+@media (hover: hover) and (pointer: fine) { .papers footer button:hover { background: var(--well); } .tile:hover span { color: var(--text); } }
+
+/* ---- Sending a copy: the desk dims, and a card has the copy and what to do with it ---- */
+.press { position: absolute; z-index: 60; inset: var(--bar) 6px 6px; display: grid; place-items: center; padding: 16px; overflow: auto; border-radius: 10px; background: rgb(18 24 38 / .34); transition: opacity 180ms ease-out; } .v-blue[data-dark] .press { background: rgb(0 0 0 / .56); }
+.send { width: min(940px, 100%); display: flex; gap: 8px; padding: 8px; border-radius: 18px; background: var(--card); color: var(--text); font: 500 13px/16px var(--ui); box-shadow: 0 0 0 1px rgb(18 24 38 / .08), 0 30px 70px -20px rgb(18 24 38 / .45); transition: transform 220ms cubic-bezier(.22, 1, .36, 1); } .v-blue[data-dark] .send { box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 30px 70px -20px rgb(0 0 0 / .8); }
+@starting-style { .press { opacity: 0; } .press > :is(.send, .slab) { transform: scale(.97); } } .press[data-out] { opacity: 0; transition-duration: 120ms; } .press[data-out] > :is(.send, .slab) { transform: scale(.985); transition-duration: 120ms; }
+.shown { flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 40px 30px 22px; border-radius: 12px; background: var(--well); }
+.shown > p { color: var(--quiet); font: 500 12px/16px var(--ui); font-variant-numeric: tabular-nums; text-align: center; }
+.sheet-out { position: absolute; inset: 0; box-shadow: 0 1px 2px rgb(18 24 38 / .18), 0 14px 30px -14px rgb(18 24 38 / .45); transition: opacity 180ms ease-out; } @starting-style { .sheet-out { opacity: 0; } } .out > .sheet-out:first-child { transition: none; }
+/* The rest of them, under this one. */
+.out::before, .out::after { content: ""; position: absolute; inset: 0; background: color-mix(in oklch, var(--paper) 62%, white); box-shadow: 0 1px 2px rgb(18 24 38 / .2); opacity: 0; transition: transform 220ms cubic-bezier(.22, 1, .36, 1), opacity 140ms ease; } .out::after { z-index: -1; background: color-mix(in oklch, var(--paper) 40%, white); } .out { isolation: isolate; }
+.press[data-all] .out::before { opacity: 1; transform: translate(6px, 6px); } .press[data-all] .out::after { opacity: 1; transform: translate(12px, 12px); } .send:has([value="white"]:checked) .out::before { background: #f4f6fa; } .send:has([value="white"]:checked) .out::after { background: #e6eaf2; }
+.picks { flex: 0 0 372px; min-width: 0; display: flex; flex-direction: column; gap: 24px; padding: 18px 16px 12px 14px; }
+.picks header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; } .picks header > div { min-width: 0; display: grid; gap: 4px; }
+.picks h2 { font: 600 20px/24px var(--ui); letter-spacing: -.01em; } .picks header p { color: var(--quiet); font: 400 13px/18px var(--ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(.picks, .slab) .x { position: relative; flex: none; width: 30px; height: 30px; margin: -3px -2px 0 0; display: grid; place-items: center; border-radius: 8px; color: var(--quiet); transition: transform 150ms ease-out, background-color 120ms ease; } :is(.picks, .slab) .x::before { content: ""; position: absolute; inset: -6px; } .picks .x:active { transform: scale(.97); }
+.picks [role="radiogroup"] { display: grid; gap: 8px; } .picks [role="radiogroup"] > p { color: var(--quiet); font: 500 12px/16px var(--ui); }
+.send input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+.which { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 3px; border-radius: 10px; background: var(--track); }
+.which label { position: relative; display: grid; place-items: center; height: 32px; border-radius: 7px; color: var(--soft); white-space: nowrap; cursor: pointer; }
+.which label:has(:checked) { background: var(--card); color: var(--text); font-weight: 600; box-shadow: 0 0 0 .5px rgb(18 24 38 / .1), 0 1px 2px rgb(18 24 38 / .12); } .v-blue[data-dark] .which label:has(:checked) { background: rgb(255 255 255 / .14); box-shadow: none; }
+.send .on { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chip { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 10px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--rim); cursor: pointer; transition: transform 150ms ease-out; } .chip:active { transform: scale(.98); }
+.chip > i { flex: none; width: 28px; height: 20px; border-radius: 3px; background: var(--paper); } .chip > .p-white { background: #fff; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper) 50%, transparent); }
+.chip > .p-mix { position: relative; background: none; } .p-mix i { position: absolute; width: 20px; height: 14px; border-radius: 2px; background: var(--fill); box-shadow: 0 0 0 1px var(--card); } .p-mix i + i { right: 0; bottom: 0; } .p-mix .c-white { box-shadow: 0 0 0 1px var(--card), inset 0 0 0 1px rgb(36 72 200 / .5); }
+.chip span { display: grid; min-width: 0; } .chip b { font-weight: 500; } .chip small { color: var(--quiet); font: 400 12px/16px var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip:has(:checked) { box-shadow: inset 0 0 0 1.5px var(--ringed); } .chip:has(:checked) b { font-weight: 600; }
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; }
+.ways button { display: flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 10px; background: var(--well); color: var(--soft); font: 500 13px/16px var(--ui); white-space: nowrap; transition: transform 150ms ease-out, background-color 120ms ease; } .ways kbd { font: 500 12px/16px var(--ui); color: var(--faint); opacity: 1; }
+.ways .first { grid-column: 1 / -1; height: 42px; gap: 10px; background: var(--act); color: #fff; font: 600 14px/18px var(--ui); } .ways .first kbd { color: rgb(255 255 255 / .76); } .v-blue[data-dark] .ways .first { background: var(--c-blue); }
+.ways button:active:not(:disabled) { transform: scale(.97); } .ways button:disabled { color: var(--faint); cursor: default; } .ways button:disabled kbd { visibility: hidden; } .ways [data-busy] { cursor: progress; }
+.send :is(button:focus-visible, label:has(:focus-visible)) { outline: 2px solid var(--text); outline-offset: 2px; }
+/* In a narrow window the copy is over what to do with it. */
+.send[data-tall] { flex-direction: column; max-width: 480px; } .send[data-tall] .shown { flex: none; padding: 26px 30px 16px; gap: 12px; } .send[data-tall] .picks { flex: none; gap: 18px; padding: 14px 12px 10px; }
+@media (hover: hover) and (pointer: fine) { .ways button:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 5%, var(--track)); } .ways .first.first:hover { background: var(--act-over); } .v-blue[data-dark] .ways .first.first:hover { background: color-mix(in oklch, var(--c-blue) 90%, white); } .picks .x:hover { background: var(--well); } .which label:hover:not(:has(:checked)) { color: var(--text); } .chip:hover:not(:has(:checked)) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 26%, transparent); } }
+
+/* ---- The menu ---- */
+.v-blue .menu { border-radius: 12px; background: var(--card); color: var(--text); box-shadow: var(--lift); transform-origin: var(--from, 0) var(--drop, 0); } .v-blue .menu.wide { width: 236px; }
+.v-blue .menu button { min-height: 32px; padding: 6px 10px; } .v-blue .menu button:focus { background: var(--well); }
+.v-blue .menu button > span { flex: 1; } .v-blue .menu kbd { font: 500 12px/16px var(--ui); color: var(--faint); opacity: 1; }
+.v-blue .menu .bad { color: var(--bad); } .v-blue .menu .bad:focus { background: color-mix(in srgb, var(--bad) 9%, transparent); } .v-blue .menu button:disabled { color: var(--faint); cursor: default; }
+/* Sheet colour, from a folder's menu: the same spots as the paper picker, and the name of the one you are on. */
+.v-blue .menu.dyes { position: absolute; display: grid; grid-template-columns: repeat(9, 32px); padding: 12px 12px 10px; } .dyes p { grid-column: 1 / -1; padding: 0 4px 6px; font: 600 13px/18px var(--ui); }
+.v-blue .menu.dyes button { position: static; display: grid; place-items: center; min-height: 36px; padding: 0; border-radius: 50%; background: none; } .v-blue .menu.dyes button::after { content: none; }
+.v-blue .menu.dyes .dot { width: 24px; height: 24px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); transition: transform 150ms ease-out; } .v-blue .menu.dyes .c-white { background: #f7f8fa; box-shadow: inset 0 0 0 1px rgb(18 24 38 / .16); } .v-blue[data-dark] .menu.dyes .dot { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); } .dyes button:active .dot { transform: scale(.94); }
+.v-blue .menu.dyes button:focus .dot { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--rim), inset 0 0 0 1px var(--rim); }
+.v-blue .menu.dyes [aria-checked="true"] .dot { box-shadow: inset 0 0 0 1px var(--rim), 0 0 0 2px var(--card), 0 0 0 3.5px var(--paper); } .v-blue[data-dark] .menu.dyes [aria-checked="true"] .dot { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px color-mix(in oklch, var(--paper) 45%, white); }
+.v-blue[data-keyed] .menu.dyes.dyes button:focus .dot { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--text); outline: 2px solid transparent; }
+.dyes button > span { position: absolute; right: 16px; top: 12px; font: 500 13px/18px var(--ui); color: var(--soft); opacity: 0; } .dyes button:focus > span, .dyes:not(:has(button:focus)) [aria-checked="true"] > span { opacity: 1; }
+.menu hr { height: 1px; margin: 4px 6px; border: 0; background: var(--hair); }
+
+/* ---- A word from the app: level with undo and the zoom, in the middle ---- */
+.toast { position: absolute; z-index: 400; left: 50%; bottom: 18px; translate: -50% 0; width: max-content; max-width: min(620px, calc(100% - 300px)); min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 4px 14px; border-radius: 12px; background: var(--card); color: var(--text); font: 500 13.5px/18px var(--ui); text-wrap: pretty; box-shadow: var(--lift); transition: opacity 180ms ease-out, transform 220ms cubic-bezier(.22, 1, .36, 1); }
+@starting-style { .toast { opacity: 0; transform: translateY(12px); } } .toast[data-out] { opacity: 0; transform: translateY(12px); transition-duration: 130ms; }
+.toast:has(button) { padding-right: 5px; } .toast > span { padding: 6px 0; } .toast:has(button) > span { padding-right: 10px; }
+.toast button { position: relative; flex: none; display: flex; align-items: center; gap: 8px; height: 34px; margin-left: 5px; padding: 0 10px; border-radius: 8px; color: var(--act); transition: transform 150ms ease-out, background-color 120ms ease; } .toast button::before { content: ""; position: absolute; left: -5px; top: 8px; bottom: 8px; width: 1px; background: var(--hair); } .v-blue[data-dark] .toast button { color: color-mix(in oklch, var(--c-blue) 55%, white); }
+.toast b { font-weight: 600; } .toast kbd { font: 500 12px/16px var(--ui); color: var(--faint); opacity: 1; } .toast button:active { transform: scale(.97); } .toast button:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) { .toast button:hover { background: var(--well); } }
+/* Over the tools when they are along the bottom, and over the corners when there is no room between them. */
+.v-blue[data-open]:not([data-rail], [data-spread]) .toast { bottom: 84px; }
+/* Too narrow for the tools and both corners: the zoom keeps its number, and pinch, + and - still work. */
+@media (max-width: 820px) { .v-blue:not([data-rail]) .zooms button:not(.fit) { display: none; } }
+@media (max-width: 760px) { .toast { max-width: calc(100% - 32px); } .v-blue[data-open][data-rail]:not([data-spread]) .toast { bottom: 74px; } }
+
+
+/* Keys do things at once; only the hand gets movement. */
+.v-blue[data-keyed] :is(.tools.undos, .tools.zooms, .holdbar, .ellip, .send) { transition-duration: 0s; }
+@media (prefers-reduced-motion: reduce) { .tools:is(.toolcard, .undos, .zooms) button, .holdbar .cell, .ellip { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .v-blue :is(.send, .slab, .small, .out::before, .out::after, .ink i, .tile svg, .chip, .ways button) { transition-property: opacity, background-color; } .v-blue :is(.send, .slab) { transform: none !important; } }
+
+/* ---- A card of its own over the desk: shortcuts, and how a new sheet can start ---- */
+.press:has(> .slab) { container-type: size; grid-template-rows: minmax(0, 1fr); overflow: hidden; } .v-blue:not([data-open]) .press { inset: 0; border-radius: inherit; }
+.slab { width: min(1030px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 22px; padding: 0 28px 28px; overflow: auto; overscroll-behavior: contain; scroll-padding: 84px 0 28px; scrollbar-width: thin; border-radius: 18px; background: var(--card); color: var(--text); font: 500 14px/20px var(--ui); outline: 0; box-shadow: 0 0 0 1px rgb(18 24 38 / .08), 0 30px 70px -20px rgb(18 24 38 / .45); transition: transform 220ms cubic-bezier(.22, 1, .36, 1); } .v-blue[data-dark] .slab { box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 30px 70px -20px rgb(0 0 0 / .8); } .slab > * { flex: none; }
+/* When the card is taller than the desk it scrolls under its own name, so the way out stays in reach. */
+.slab header { position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 -8px -8px 0; padding: 24px 0 8px; background: var(--card); } .slab header > div { min-width: 0; }
+.slab h2 { font: 600 20px/24px var(--ui); letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .slab header p { margin-top: 4px; color: var(--quiet); font: 500 13px/18px var(--ui); } .slab .x.x { margin: -4px 0 0; }
+.lists { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 40px; } .lists > div { display: grid; align-content: start; gap: 24px; } .lists h3 { margin-bottom: 6px; color: var(--quiet); font: 600 12px/16px var(--ui); }
+.lists li { display: flex; align-items: center; gap: 10px; min-height: 36px; } .lists li + li { box-shadow: inset 0 1px var(--hair); } .lists li > span:not(.keycaps) { flex: 1; min-width: 0; } .lists svg { flex: none; width: 18px; height: 18px; color: var(--soft); }
+.lists .keycaps { flex: none; gap: 6px; } .lists .keycaps kbd { font-weight: 600; } .v-blue:not([data-dark]) .lists .keycaps kbd { background: var(--card); box-shadow: 0 0 0 1px rgb(18 24 38 / .14), 0 1px 0 1px rgb(18 24 38 / .06); }
+.slab dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 56px; margin: 0; padding: 14px 0 14px 16px; border-radius: 12px; background: var(--well); font-size: 13px; line-height: 18px; } .slab dt { font-weight: 600; } .slab dd { margin: 2px 0 0; color: var(--quiet); text-wrap: pretty; }
+/* Less room: rows sit closer, then the columns go under one another. */
+@container (max-height: 700px) { .notes .slab { gap: 14px; padding-bottom: 20px; } .notes .slab header { padding-top: 20px; margin-bottom: -6px; } .notes li { min-height: 30px; } .notes .keycaps kbd { height: 22px; } .lists > div { gap: 16px; } .notes dl { padding-block: 10px; } }
+@container (max-width: 940px) { .lists > div:last-child { grid-column: 1 / -1; grid-template-columns: inherit; column-gap: 40px; } .lists { grid-template-columns: repeat(2, minmax(0, 1fr)); } .slab dl { grid-template-columns: 1fr; gap: 8px; } }
+@container (max-width: 600px) { .lists, .lists > div:last-child { grid-template-columns: 1fr; } }
+
+/* In a short window the pictures give up room, so all eight stay in view. */
+.starters .slab { width: min(1128px, 100%, max(760px, (100cqh - 322px) * 3.012 + 128px)); padding-bottom: 24px; }
+.st { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; } .st button { position: relative; display: block; width: 100%; text-align: start; border-radius: 6px; } .st :is(b, button > span) { display: block; } .st b { margin-top: 11px; font-weight: 600; } .st button > span { color: var(--quiet); font: 500 13px/18px var(--ui); }
+.small { display: block; width: 100%; border-radius: 6px; background: var(--fill); stroke: var(--line); stroke-linecap: round; stroke-linejoin: round; box-shadow: 0 1px 2px rgb(18 24 38 / .12), 0 10px 20px -10px rgb(18 24 38 / .25); transition: transform 150ms ease-out; } .v-blue[data-dark] .small { background: var(--night); box-shadow: 0 0 0 1px color-mix(in oklab, var(--paper) 55%, #8894c0); } .v-blue:not([data-dark]) .st.c-white .small { box-shadow: inset 0 0 0 1px var(--rim), 0 1px 2px rgb(18 24 38 / .12), 0 10px 20px -10px rgb(18 24 38 / .25); }
+.small text { fill: var(--line); stroke: none; font-family: var(--hand); } .small .f { stroke-opacity: .5; stroke-width: .9; } .small svg { stroke-width: .8; } .small .k-crosses { stroke-opacity: .26; } .small .k-dots { stroke-opacity: .42; stroke-width: 1.8; } .small :is(.k-grid, .k-lines) { stroke-opacity: .2; } .small .k-iso { stroke-opacity: .15; }
+/* The one Return would make. */
+.st button:focus { outline: 0; } .st button:focus .small { outline: 2px solid var(--ringed); outline-offset: 3px; } .st { --ringed: var(--paper); } .v-blue[data-dark] .st { --ringed: color-mix(in oklch, var(--paper) 45%, white); } .st button:active .small { transform: scale(.97); }
+.slab footer { display: flex; align-items: center; gap: 10px; color: var(--quiet); font: 500 13px/18px var(--ui); } .slab footer p { min-width: 0; } .slab footer .link { flex: none; } .v-blue[data-dark] .slab .link { color: color-mix(in oklch, var(--c-blue) 55%, white); } .slab .again { flex: none; margin-left: auto; }
+.chit { flex: none; width: 28px; height: 20px; border-radius: 3px; overflow: hidden; background: var(--fill); } .chit svg { display: block; width: 54px; height: 31px; margin: -4px 0 0 -3px; fill: none; stroke: var(--line); stroke-width: 1.7; stroke-opacity: .7; } .chit :is(.k-grid, .k-lines, .k-iso) { stroke-opacity: .4; } .chit .k-dots { stroke-width: 3.4; stroke-linecap: round; } .chit.c-white { box-shadow: inset 0 0 0 1px var(--rim); } .v-blue[data-dark] .chit { background: var(--night); }
+@container (max-width: 780px) { .st { grid-template-columns: repeat(2, minmax(0, 1fr)); } .slab .again { display: none; } }
+@media (hover: hover) and (pointer: fine) { .st button:hover:not(:focus) .small { outline: 1.5px solid color-mix(in srgb, var(--text) 26%, transparent); outline-offset: 3px; } }
+
+/* ---- What Find found, marked on the sheet ---- */
+.finds { position: absolute; left: 0; top: 0; pointer-events: none; transition: opacity 160ms ease; } @starting-style { .finds { opacity: 0; } }
+.finds i { position: absolute; border-radius: calc(2px * var(--iz, 1)); background: color-mix(in srgb, var(--pick) 12%, transparent); box-shadow: 0 calc(1.5px * var(--iz, 1)) 0 var(--pick); opacity: .8; }
+.finds.chosen i { opacity: 1; border-radius: calc(1.5px * var(--iz, 1)); background: var(--mark, #ffe07a); box-shadow: none; mix-blend-mode: multiply; } .finds.chosen[data-pale] i { mix-blend-mode: difference; } .finds.chosen { transition: none; }
+.finds i[data-on] { opacity: 1; background: color-mix(in srgb, var(--pick) 14%, transparent); box-shadow: 0 0 0 calc(2px * var(--iz, 1)) var(--pick); }
+.tools.seek { position: absolute; z-index: 47; top: 60px; right: 18px; display: flex; align-items: center; gap: 0; max-width: calc(100% - 36px); padding: 4px; border-radius: 12px; background: #fff; color: var(--soft); font: 500 13px/1 var(--ui); box-shadow: 0 0 0 1px rgb(18 24 38 / .07), 0 1px 2px rgb(18 24 38 / .06), 0 8px 20px -10px rgb(18 24 38 / .2); transition: opacity 180ms ease; }
+@starting-style { .tools.seek { opacity: 0; } }
+.seek > b { max-width: 220px; padding: 3px 0 3px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--text); }
+.seek output { min-width: 62px; padding: 0 10px; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.tools.seek button { width: 36px; height: 36px; border-radius: 9px; color: inherit; transition: transform 150ms ease-out, background-color 120ms ease; } .tools.seek button:active { transform: scale(.97); } .tools.seek button:disabled { opacity: .4; cursor: default; transform: none; }
+.tools.seek button:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.v-blue .tools.seek .tip { left: auto; right: 0; translate: none; padding: 6px 8px; font: 500 12px/1.3 var(--ui); } .tools.seek .tip b { margin-left: 8px; padding: 1px 5px; border-radius: 4px; background: rgb(255 255 255 / .14); font-weight: 500; opacity: 1; color: rgb(255 255 255 / .8); }
+.v-blue:is([data-spread], [data-opening]) .tools.seek { visibility: hidden; }
+.v-blue[data-dark] .tools.seek { background: #232327; box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 12px 28px -12px rgb(0 0 0 / .6); }
+.v-blue[data-keyed] :is(.tools.seek, .finds) { transition-duration: 0s; }
+/* In a narrow window the top is taken by what is in your hand. */
+@media (max-width: 1080px) { .tools.seek { top: auto; bottom: 76px; } .tools.seek .tip { top: auto !important; bottom: calc(100% + 10px) !important; } }
+@media (hover: hover) and (pointer: fine) { .tools.seek button:hover:not(:disabled) { background: #edf0f6; } .v-blue[data-dark] .tools.seek button:hover:not(:disabled) { background: rgb(255 255 255 / .07); } }

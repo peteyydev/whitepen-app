@@ -1,0 +1,11 @@
+{
+  "name": "whitepen-feedback",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "send_email": [{ "name": "EMAIL" }],
+  // Five a minute from one place is plenty.
+  "ratelimits": [{ "name": "SLOWLY", "namespace_id": "4101", "simple": { "limit": 5, "period": 60 } }],
+  // The address it is sent from, on your own domain. Where it goes is a secret called TO.
+  "vars": { "FROM": "" }
+}

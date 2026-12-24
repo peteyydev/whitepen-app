@@ -1,0 +1,11 @@
+name: An idea
+description: Something Whitepen could do, or do better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to be able to do?
+      description: Say what you're trying to get done, not just the button you'd add. It helps to know when you'd use it.
+    validations:
+      required: true
